@@ -22,6 +22,7 @@ import styles from "./CanvasLayout.module.scss";
 import {debugManager} from "../../../debug/DebugManager.js";
 import {useResponsiveTextPosition} from "../../../hooks/canvas/useResponsiveTextPosition";
 import {clearAllPersistedState} from "../../../hooks/canvas/usePersistedState";
+import { getRenderResolution } from "../../../utils/viewport.js";
 import { QualityStatusOverlay } from "./components/QualityStatusOverlay.jsx";
 
 // CRITICAL: extend() MUST be called at module level, outside components
@@ -52,7 +53,7 @@ export default function Canvas({
 
                                  // Use responsive canvas hook - MUST be called early to be available for handlers
                                  const layout = useResponsiveCanvas();
-                                 const isMobile = layout.windowWidth <= 768;
+                                 const isMobile = layout.isMobile;
 
                                  // Restore canvas state from loaded design (destructive override)
                                  useEffect(() => {
@@ -448,28 +449,21 @@ export default function Canvas({
                                    layoutPosition,
                                  });
 
-                                 const handleMobileCycle = useCallback(() => {
-                                   // Cycle: Nav Open (Start) -> Controls Open -> Both Closed -> Loop
-                                   if (
-                                     layout.navVisible &&
-                                     !layout.controlsVisible
-                                   ) {
-                                     // State 1: Nav -> Controls
-                                     layout.toggleNav(); // Close Nav
-                                     layout.toggleControls(); // Open Controls
-                                   } else if (
-                                     !layout.navVisible &&
-                                     layout.controlsVisible
-                                   ) {
-                                     // State 2: Controls -> Nothing
-                                     layout.toggleControls(); // Close Controls
-                                   } else {
-                                     // State 3 / Initial Catch-all: -> Nav only
-                                     if (layout.controlsVisible)
-                                       layout.toggleControls(); // Ensure controls closed
-                                     if (!layout.navVisible) layout.toggleNav(); // Ensure nav open
-                                   }
-                                 }, [layout]);
+                                 // Op mobiel is er één paneel tegelijk open; nogmaals tikken sluit het weer.
+                                 const handleMobilePanel = useCallback(
+                                   (panel) => {
+                                     const openControls =
+                                       panel === "controls" &&
+                                       !layout.controlsVisible;
+                                     const openNav =
+                                       panel === "nav" && !layout.navVisible;
+                                     if (openControls !== layout.controlsVisible)
+                                       layout.toggleControls();
+                                     if (openNav !== layout.navVisible)
+                                       layout.toggleNav();
+                                   },
+                                   [layout]
+                                 );
 
                                  const handlers = useMemo(() => {
                                    return {
@@ -480,7 +474,6 @@ export default function Canvas({
                                        handleToggleUIVisibility,
                                      onToggleNav: layout.toggleNav,
                                      onCycleQuality: handleCycleQuality,
-                                     onMobileCycle: handleMobileCycle, // Add to handlers
                                    };
                                  }, [
                                    canvasHandlers,
@@ -488,7 +481,6 @@ export default function Canvas({
                                    handleToggleUIVisibility,
                                    layout.toggleNav,
                                    handleCycleQuality,
-                                   handleMobileCycle,
                                  ]);
 
                                  // Determine which data to show in photo gallery based on active search source
@@ -577,7 +569,7 @@ export default function Canvas({
                                    canvasState.setLineOverrides({});
                                    canvasState.clearSelection();
 
-                                   canvasState.setFontSize(40);
+                                   canvasState.setFontSize(isMobile ? 20 : 40);
                                    // Use the handler to correctly reset line height based on the new font size
                                    handlers.handleResetLineHeight();
 
@@ -602,6 +594,7 @@ export default function Canvas({
                                    canvasState,
                                    handlers,
                                    handleResetViewport,
+                                   isMobile,
                                  ]);
 
                                  return (
@@ -614,7 +607,8 @@ export default function Canvas({
                                          handleToggleLayoutPosition
                                        }
                                        isMobile={isMobile} // Pass isMobile
-                                       onMobileCycle={handleMobileCycle} // Pass cycle handler
+                                       onMobilePanel={handleMobilePanel}
+                                       onOpenSiteMenu={onToggleNavbarOverlay}
                                        controls={
                                          <Controls
                                            qualityOverlay={
@@ -872,13 +866,10 @@ export default function Canvas({
                                            <Application
                                              width={layout.canvasWidth}
                                              height={layout.canvasHeight}
-                                             options={{
-                                               background: 0x1d2230,
-                                               resolution:
-                                                 window.devicePixelRatio || 1,
-                                               autoDensity: true,
-                                               preserveDrawingBuffer: true, // Required for html-to-image to capture WebGL canvas
-                                             }}
+                                             background={0x1d2230}
+                                             resolution={getRenderResolution()}
+                                             autoDensity
+                                             preserveDrawingBuffer // Required for html-to-image to capture WebGL canvas
                                            >
                                              <CanvasContent
                                                poemData={currentPoem}

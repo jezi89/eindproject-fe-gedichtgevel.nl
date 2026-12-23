@@ -33,3 +33,22 @@
 .playPause {
   // Special style for the play/pause button if needed
 }
+
+@media (max-width: 900px) {
+  .frame {
+    width: 100%;
+    max-width: 27.375rem;
+    gap: 0.5rem;
+    justify-content: space-evenly;
+  }
+
+  .button {
+    min-width: 44px;
+    min-height: 44px;
+
+    svg {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+}

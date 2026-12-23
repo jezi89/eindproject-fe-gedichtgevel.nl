@@ -46,7 +46,6 @@ export class GlobalErrorBoundary extends Component {
                 <div className={styles.errorBoundary}>
                     <div className={styles.container}>
                         <div className={styles.content}>
-                            <div className={styles.errorIcon}>⚠️</div>
                             <h1 className={styles.errorTitle}>
                                 Er is iets misgegaan
                             </h1>

@@ -63,13 +63,6 @@ export const expandedContentVariants = {
   transition: { duration: 0.3 },
 };
 
-// Hidden content indicator
-export const hiddenIndicatorVariants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  transition: { delay: 0.3, duration: 0.3 },
-};
-
 // Non-expandable actions
 export const nonExpandableVariants = {
   initial: { opacity: 0, y: 10 },

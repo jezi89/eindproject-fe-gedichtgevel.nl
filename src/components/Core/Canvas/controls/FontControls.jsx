@@ -1,3 +1,4 @@
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React, { useState, useEffect, useRef } from "react";
 import styles from "../CanvasControls.module.scss";
 import fontStyles from "../FontSelect.module.scss";
@@ -130,7 +131,7 @@ const CustomFontSelect = ({ value, onChange, options, layoutPosition }) => {
                 style={{ fontFamily: value }}
             >
                 {currentLabel}
-                <span className={fontStyles.arrow}>▼</span>
+                <span className={fontStyles.arrow}><Icon name="chevron" /></span>
             </button>
 
             {isOpen && createPortal(
@@ -219,13 +220,13 @@ export default function FontControls({
         className={styles.sectionHeader}
         onClick={() => setFontSectionOpen(!fontSectionOpen)}
       >
-        <h3>✒️ Font & Stijl</h3>
+        <h3>Font & Stijl</h3>
         <span
           className={`${styles.sectionToggle} ${
             !fontSectionOpen ? styles.collapsed : ""
           }`}
         >
-          ▼
+          <Icon name="chevron" />
         </span>
       </button>
 
@@ -419,13 +420,13 @@ export default function FontControls({
             className={styles.subsectionHeader}
             onClick={() => setColorSubsectionOpen(!colorSubsectionOpen)}
           >
-            <span>🎨 Kleur Controls</span>
+            <span>Kleur</span>
             <span
               className={`${styles.sectionToggle} ${
                 !colorSubsectionOpen ? styles.collapsed : ""
               }`}
             >
-              ▼
+              <Icon name="chevron" />
             </span>
           </button>
 
@@ -467,7 +468,7 @@ export default function FontControls({
                       onClick={handleResetSelectedLines}
                       title="Reset regelkleur en letterafstand"
                     >
-                      ↺
+                      <Icon name="reset" />
                     </button>{" "}
                   </div>
                 )}
@@ -484,14 +485,14 @@ export default function FontControls({
                       title="Specifieke titel kleur actief"
                       className={styles.overrideActive}
                     >
-                      ⚙️
+                      eigen
                     </span>
                   ) : (
                     <span
                       title="Volgt globale kleur"
                       className={styles.globalActive}
                     >
-                      🔗
+                      globaal
                     </span>
                   )}
                 </span>
@@ -514,7 +515,7 @@ export default function FontControls({
                     onClick={onResetTitleColor}
                     title="Reset naar globale kleur"
                   >
-                    ↺
+                    <Icon name="reset" />
                   </button>
                 )}
               </div>
@@ -530,14 +531,14 @@ export default function FontControls({
                       title="Specifieke auteur kleur actief"
                       className={styles.overrideActive}
                     >
-                      ⚙️
+                      eigen
                     </span>
                   ) : (
                     <span
                       title="Volgt globale kleur"
                       className={styles.globalActive}
                     >
-                      🔗
+                      globaal
                     </span>
                   )}
                 </span>
@@ -560,7 +561,7 @@ export default function FontControls({
                     onClick={onResetAuthorColor}
                     title="Reset naar globale kleur"
                   >
-                    ↺
+                    <Icon name="reset" />
                   </button>
                 )}
               </div>

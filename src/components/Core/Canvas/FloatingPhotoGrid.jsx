@@ -1,3 +1,4 @@
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React, {useState, useEffect} from "react";
 import styles from "./FloatingPhotoGrid.module.scss";
 import {usePhotoPreview} from "@/hooks/canvas/usePhotoPreview.js";
@@ -63,15 +64,15 @@ export default function FloatingPhotoGrid({
     }, [photoPreview.previewMode, photoPreview.previewImage, photoPreview.hasHovered, onPreviewChange]);
 
     const SOURCE_LABELS = {
-        flickr: '📸 Flickr',
-        commons: '🏛️ Wikimedia Commons',
-        pexels: '🔍 Pexels',
+        flickr: 'Flickr',
+        commons: 'Wikimedia Commons',
+        pexels: 'Pexels',
     };
 
     const getTitle = () => {
         if (!searchContext) return "Achtergronden";
 
-        const source = SOURCE_LABELS[searchContext.source] || '🔍 Pexels';
+        const source = SOURCE_LABELS[searchContext.source] || 'Pexels';
 
         switch (searchContext.type) {
             case 'collection':
@@ -137,7 +138,7 @@ export default function FloatingPhotoGrid({
                                 onClick={photoPreview.resetPreview}
                                 title="Reset preview naar dimmed achtergrond"
                             >
-                                ↺
+                                <Icon name="reset" />
                             </button>
                         )}
                         <button
@@ -145,7 +146,7 @@ export default function FloatingPhotoGrid({
                             onClick={handleClose}
                             aria-label="Sluit foto grid"
                         >
-                            ✕
+                            <Icon name="close" />
                         </button>
                     </div>
 
@@ -154,13 +155,13 @@ export default function FloatingPhotoGrid({
                 {/* Enhanced Error message */}
                 {error && (
                     <div className={styles.errorMessage}>
-                        <h4>⚠️ Fout bij laden van foto's:</h4>
+                        <h4>Fout bij laden van foto's:</h4>
                         <p>{error}</p>
                         <button
                             onClick={() => window.location.reload()}
                             className={styles.reloadButton}
                         >
-                            🔄 Pagina herladen
+                            Pagina herladen
                         </button>
                     </div>
                 )}
@@ -276,14 +277,14 @@ export default function FloatingPhotoGrid({
                             disabled={!hasPrevPage || isLoading}
                             className={styles.paginationButton}
                         >
-                            ← Vorige
+                            Vorige
                         </button>
                         <button
                             onClick={onNextPage}
                             disabled={!hasNextPage || isLoading}
                             className={styles.paginationButton}
                         >
-                            Volgende →
+                            Volgende
                         </button>
                     </div>
                 )}
@@ -330,7 +331,7 @@ function PhotoThumbnail({ photo, isPrintQuality, isLowQuality, styles, onClick, 
                         className={styles.printQualityBadge}
                         title="Print-kwaliteit (>3000px)"
                     >
-                        ⭐
+                        Print
                     </span>
                 )}
                 {isLowQuality && (
@@ -354,11 +355,11 @@ function PhotoThumbnail({ photo, isPrintQuality, isLowQuality, styles, onClick, 
                             {calculateAspectRatio(photo.width, photo.height)}
                         </span>
                         <span className={styles.metadataSource}>
-                            {{flickr: '📸 Flickr', commons: '🏛️ Commons'}[photo.source] || '🔍 Pexels'}
+                            {{flickr: 'Flickr', commons: 'Commons'}[photo.source] || 'Pexels'}
                         </span>
                     </div>
                     <div className={styles.metadataOrientation}>
-                        {photo.height > photo.width ? '📱 Portrait' : '🖼️ Landscape'}
+                        {photo.height > photo.width ? 'Staand' : 'Liggend'}
                     </div>
                     {/* Attributie: fotograaf + licentie (verplicht bij CC-licenties) */}
                     {photo.photographer && photo.photographer !== 'Unknown' && (

@@ -14,7 +14,6 @@ import {useSearchLayout, useSearchOrchestration} from '@/hooks/search';
 import {PoemResultItem} from '@/components/poem';
 import {CarouselArrows} from './CarrouselArrows';
 import {CarouselDots} from './CarrouselDots';
-import { useWindowSize } from "@/hooks/useWindowSize.js";
 
 /**
  * SearchResults component for displaying poem search results
@@ -55,11 +54,6 @@ export const SearchResults = memo(
     // Refs and state for dynamic positioning
     const searchResultsRef = useRef(null);
     const [collapseEventCounter, setCollapseEventCounter] = useState(0);
-
-    // Dynamic mobile detection
-    const { width: windowWidth } = useWindowSize();
-    const isMobile = windowWidth <= 768;
-
     // custom hooks for layout and orchestration
     const layout = useSearchLayout(results || [], initialIndex); // Start with saved index
     const orchestration = useSearchOrchestration(results || [], layout);
@@ -211,7 +205,7 @@ export const SearchResults = memo(
                       onNavigateToCanvas={onNavigateToCanvas}
                       onNavigateToRecording={onNavigateToRecording}
                       onCollapseEvent={handleCollapseEvent}
-                      showLabels={!isOverlay && !isMobile}
+
                     />
                   </motion.div>
                 );

@@ -41,7 +41,9 @@ export function useAutoRecenter({ viewportRef, contentRef, poemOffset, lineOverr
       const bounds = content.getLocalBounds();
       if (bounds.width <= 0 || bounds.height <= 0) return;
 
-      const centerX = content.parent ? content.parent.x + content.x : content.x;
+      // Via globale coördinaten: tussen content en viewport zitten meerdere
+      // containers (PoemGroup, PerspectiveSource), dus content.parent.x volstaat niet.
+      const centerX = viewport.toLocal(content.toGlobal({ x: 0, y: 0 })).x;
 
       viewport.animate({
         position: {

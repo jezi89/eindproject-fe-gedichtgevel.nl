@@ -325,3 +325,8 @@
         bottom: 15px; /* Slightly higher for better thumb reach */
     }
 }
+
+// Sneltoetsen hebben geen zin zonder toetsenbord
+@media (hover: none) and (pointer: coarse) {
+  .floatingContainer { display: none; }
+}

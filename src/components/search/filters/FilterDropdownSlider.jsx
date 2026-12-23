@@ -36,26 +36,17 @@ export function FilterDropdownSlider({
 
     const isActive = value < 251;
 
-    const handleMaxClick = (e) => {
-        e.stopPropagation();
-        onChange(251);
-    };
-
     return (
         <div className={styles.filterDropdown} ref={dropdownRef}>
             <button
                 className={`${styles.dropdownButton} ${isOpen ? styles.open : ''} ${isActive ? styles.active : ''}`}
                 onClick={() => setIsOpen(!isOpen)}
+                aria-expanded={isOpen}
             >
                 <span className={styles.dropdownValue}>{label}</span>
-                <div
-                    className={styles.maxButton}
-                    onClick={handleMaxClick}
-                    title="Maximale lengte"
-                    role="button"
-                >
-                    MAX
-                </div>
+                <span className={styles.currentValue}>
+                    {isActive ? `Tot ${value} regels` : 'Elke lengte'}
+                </span>
                 <div className={styles.dropdownArrow}>
                     <svg className={styles.arrowVector} viewBox="0 0 21 16">
                         <path d="M0 0L21 0L10.5 15L0 0Z" fill="#EFEFEF"/>
@@ -72,6 +63,15 @@ export function FilterDropdownSlider({
                         max={250}
                         label="Maximale lengte"
                     />
+                    {/* Stond eerst als knop ín de filterknop; dat kan een schermlezer niet volgen */}
+                    <button
+                        type="button"
+                        className={styles.noLimitButton}
+                        onClick={() => onChange(251)}
+                        disabled={!isActive}
+                    >
+                        Geen maximum
+                    </button>
                 </div>
             )}
         </div>

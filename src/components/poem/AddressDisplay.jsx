@@ -28,7 +28,7 @@ export const AddressDisplay = ({ address, lat, lon, styles }) => {
                     className={styles.mapsLink}
                     aria-label="Bekijk locatie op Google Maps"
                 >
-                    📍 Toon op kaart
+                    Bekijk op kaart
                 </a>
             )}
         </div>

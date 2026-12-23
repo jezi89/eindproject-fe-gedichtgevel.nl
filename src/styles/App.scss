@@ -204,3 +204,62 @@ body {
 	display: none;
 	}
   }
+
+/* -------------------------------------------------------
+ * TEKSTPAGINA'S (over, FAQ, contact, voorwaarden, login)
+ * -------------------------------------------------------
+ * Deze pagina's gebruiken globale classnames; hun .module.scss wordt nergens
+ * geïmporteerd, waardoor de tekst tegen de schermrand stond.
+ */
+.page-about,
+.page-faq,
+.page-contact,
+.page-terms,
+.page-auth {
+  max-width: 42rem;
+  margin:    0 auto;
+  padding:   $spacing-l $spacing-m $spacing-xxl;
+  }
+
+.page-auth h1 {
+  text-align: center;
+  }
+
+.page-about,
+.page-faq,
+.page-contact,
+.page-terms {
+  p, li {
+	line-height: 1.6;
+	}
+
+  section {
+	margin-top: $spacing-xl;
+	}
+  }
+
+@media (max-width: 768px) {
+  h1, .page-title {
+	font-size:   clamp(2rem, 9.5vw, 2.75rem);
+	line-height: 1.15;
+	}
+
+  h2 {
+	font-size:   clamp(1.5rem, 6.5vw, 2rem);
+	line-height: 1.25;
+	}
+
+  h1, h2 {
+	overflow-wrap: break-word;
+	text-wrap:     balance;
+	}
+
+  // Alleen hier staat een woord dat niet op 360px past
+  .page-terms h2 {
+	hyphens: auto;
+	}
+
+  .page-subtitle {
+	font-size: 1.125rem;
+	}
+  }

@@ -35,11 +35,16 @@ const formatPoemTitle = (title, maxLength = 60) => {
 };
 
 /**
- * Format author name for display
- * @param {string} author - The author name
- * @param {number} maxLength - Maximum display length
- * @returns {Object} Formatted author object
+ * Straatgedichten leveren makers als "Paul Snoek|Paul Snoek|Ruben van Gogh":
+ * dubbele namen eruit en leesbaar gescheiden.
+ * @param {string} author - De ruwe auteursnaam
+ * @returns {string} Namen gescheiden door komma's
  */
+const formatAuthor = (author) =>
+  [...new Set((author || "").split("|").map((name) => name.trim()))]
+    .filter(Boolean)
+    .join(", ") || "Onbekende dichter";
+
 /**
  * Validate poem object has required properties
  * @param {Object} poem - The poem object to validate
@@ -65,10 +70,9 @@ export const getPoemDisplayProps = (poem) => {
   // Always return an object to prevent conditional hook issues
   if (!poem || typeof poem !== "object") {
     return {
-      title: { display: "Untitled", title: undefined },
+      title: { display: "Zonder titel", title: undefined },
       author: {
-        display: "Unknown",
-        displayWithPrefix: "By Unknown",
+        display: formatAuthor(""),
         title: undefined,
       },
       lineCount: 0,
@@ -78,10 +82,9 @@ export const getPoemDisplayProps = (poem) => {
   }
 
   return {
-    title: formatPoemTitle(poem.title || "Untitled"),
+    title: formatPoemTitle(poem.title || "Zonder titel"),
     author: {
-      display: poem.author || "Unknown",
-      displayWithPrefix: `By ${poem.author || "Unknown"}`,
+      display: formatAuthor(poem.author),
     },
     lineCount: poem.lines?.length || 0,
     isShort: !poem.lines || poem.lines.length <= 4,

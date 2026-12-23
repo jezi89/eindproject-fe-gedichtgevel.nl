@@ -5,6 +5,7 @@
  * Includes easter egg features for logged-in users.
  */
 
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import { useNavigate } from "react-router";
 import { SearchResults } from "@/components/search/SearchResults.jsx";
 import { CanvasDataService } from "@/services/canvas/canvasDataService.js";
@@ -87,13 +88,14 @@ export const DailyPoems = () => {
             if (refetchDailyPoems) refetchDailyPoems();
           }}
           title="Ververs gedichten (Alt + G)"
+          aria-label="Ververs gedichten"
           role="button"
           tabIndex={0}
           onKeyDown={(e) =>
             e.key === "Enter" && refetchDailyPoems && refetchDailyPoems()
           }
         >
-          🧱
+          <Icon name="wall" />
         </span>
       )}
     </div>
