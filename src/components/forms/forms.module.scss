@@ -30,7 +30,7 @@
 .formLabel {
   font-weight: $font-weight-semibold;
   display:     block;
-  color:       $text-heading;
+  color:       $primary-cognac; // Goud op wit haalde 2,5:1
   }
 
 .formLabelRequired::after { // Renamed for clarity
@@ -94,3 +94,10 @@
   @include mixins.button-base($button-secondary-background, $button-secondary-text);
   margin-top: $spacing-xs;
   }
+
+.formContainer h2 { color: $primary-cognac; }
+
+.formLink {
+  display: inline-block;
+  padding: 0.75rem 0;
+}

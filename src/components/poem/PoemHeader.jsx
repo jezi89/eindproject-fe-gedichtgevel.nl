@@ -34,10 +34,14 @@ export const PoemHeader = memo(({title, author, styles, isFavorite, onToggleFavo
                         border: 'none',
                         cursor: 'pointer',
                         fontSize: '1.5rem',
-                        color: isFavorite ? '#d09a47' : '#ccc', // $accent-gold or grey
-                        padding: '0 0.5rem',
+                        color: '#943512', // $primary-cognac: 7:1 op de crème kaart; ★/☆ toont de status
+                        minWidth: '44px',
+                        minHeight: '44px',
+                        flexShrink: 0,
+                        padding: 0,
                         lineHeight: 1
                     }}
+                    aria-pressed={isFavorite}
                     title={isFavorite ? "Verwijder uit favorieten" : "Sla op als favoriet"}
                 >
                     {isFavorite ? '★' : '☆'}
@@ -61,7 +65,9 @@ export const PoemHeader = memo(({title, author, styles, isFavorite, onToggleFavo
                         border: 'none',
                         cursor: 'pointer',
                         fontSize: '1.2rem',
-                        color: '#ccc',
+                        color: '#856d61',
+                        minWidth: '44px',
+                        minHeight: '44px',
                         padding: 0,
                         lineHeight: 1
                     }}

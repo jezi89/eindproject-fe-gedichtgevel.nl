@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { Matrix, PerspectiveMesh, RenderTexture, Texture } from "pixi.js";
+import { Circle, Matrix, PerspectiveMesh, RenderTexture, Texture } from "pixi.js";
 import { extend, useApplication, useTick } from "@pixi/react";
 
 extend({ PerspectiveMesh });
@@ -17,7 +17,9 @@ export const DEFAULT_PERSPECTIVE_CORNERS = [
  * Sleepbare hoekgreep (PixiJS graphics). Meldt bij pointerdown welke hoek
  * versleept wordt; de globale beweging wordt in PerspectivePoem afgehandeld.
  */
-function CornerHandle({ index, x, y, onDown }) {
+const HANDLE_HIT_AREA = new Circle(0, 0, 24); // 48px trefvlak, ook voor vingers
+
+function CornerHandle({ index, x, y, scale, onDown }) {
     const ref = useRef(null);
 
     useEffect(() => {
@@ -38,6 +40,8 @@ function CornerHandle({ index, x, y, onDown }) {
             ref={ref}
             x={x}
             y={y}
+            scale={scale}
+            hitArea={HANDLE_HIT_AREA}
             draw={(g) => {
                 g.clear();
                 // Grote transparante trefzone + zichtbare greep
@@ -73,6 +77,7 @@ export function PerspectivePoem({
     onCornersChange,
     bounds,
     padding = 60,
+    handleScale = 1,
     children,
 }) {
     const { app } = useApplication();
@@ -221,6 +226,7 @@ export function PerspectivePoem({
                             index={i}
                             x={p.x}
                             y={p.y}
+                            scale={handleScale}
                             onDown={handleDown}
                         />
                     ))}

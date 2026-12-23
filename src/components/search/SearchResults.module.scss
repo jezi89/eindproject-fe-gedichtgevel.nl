@@ -1251,3 +1251,43 @@
         }
     }
 }
+
+// Korte knoplabels: alleen op telefoons, waar eerst enkel een emoji stond
+.shortLabel { display: none; }
+
+@media (max-width: 768px) {
+  .shortLabel { display: inline; }
+
+  .expandButton {
+    min-height: 44px;
+    padding:    $spacing-xs $spacing-s;
+  }
+
+  .cardHeader .poemTitle { font-size: $font-size-m; }
+
+  .cardHeader .poemAuthor {
+    font-size: $font-size-s;
+    color:     $neutral-dark;
+  }
+
+  .poemText { font-size: $font-size-sm-md; }
+
+  .hiddenContentIndicator {
+    opacity: 1;
+    color:   $neutral-dark;
+  }
+}
+
+@media (max-width: 768px) {
+  // Kaarten vulden niet de breedte: een lange regel duwde de kaart buiten beeld,
+  // een korte maakte hem te smal
+  .resultsList { align-items: stretch; }
+
+  .resultsList > * { min-width: 0; }
+
+  .resultCard {
+    box-sizing: border-box;
+    min-width:  0;
+    max-width:  100%;
+  }
+}

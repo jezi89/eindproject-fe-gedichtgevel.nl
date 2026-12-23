@@ -866,3 +866,89 @@ align-items:     center;
         }
     }
 }
+
+/* =======================================================
+ * MOBIEL: één kolom die gewoon meescrollt
+ * ======================================================= */
+.micPlaceholder .micPlaceholderClick { color: $primary-cognac; }
+
+@media screen and (max-width: 900px) {
+  // max-height: 80vh perste beide panelen over elkaar heen
+  .BookContainer {
+    max-height: none;
+  }
+
+  .PagePanel {
+    flex: none;
+    box-sizing: border-box;
+  }
+
+  .RecordingPanel {
+    overflow: visible;
+    gap: 1rem;
+  }
+
+  .TopNavContainer {
+    padding: 0.5rem;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+
+  // "Audio Interface" is geen knop maar een titel; op mobiel alleen ruis
+  .TopNavigation--left { display: none; }
+
+  .TopNavigation--right {
+    flex-direction: row;
+    margin-bottom: 0;
+  }
+
+  .TabButton {
+    font-size: 1rem;
+    flex: 1;
+    min-height: 48px;
+    margin: 0;
+    padding: 0.5rem;
+    transform: none;
+  }
+
+  .micPlaceholder { font-size: $font-size-sm-md; }
+
+  .micPlaceholder,
+  .SpeedLabel { color: $neutral-dark; }
+
+  .micSelect {
+    font-size: 1rem;
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .errorMessage {
+    position: static;
+    white-space: normal;
+  }
+
+  .PageTitle { margin: 0; color: $primary-cognac; }
+
+  .waveformWrapper { width: 100%; box-sizing: border-box; }
+
+  .AudioControlsSection { width: 100%; margin: 0; }
+
+  .PoemPanel { padding-right: 1rem; }
+
+  .PoemPanel_header,
+  .PoemPanel_content { padding-left: 0; }
+
+  .SpeedLabel { font-size: 0.875rem; }
+
+  .SpeedBtn {
+    font-size: 1rem;
+    width: 44px;
+    height: 44px;
+  }
+
+  .ListenButton {
+    font-size: 1rem;
+    width: 100%;
+    max-width: 20rem;
+  }
+}

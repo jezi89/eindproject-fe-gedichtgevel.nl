@@ -275,7 +275,10 @@ $nav-breakpoint: $screen-xl;
   right:            -100%;
   width:            min(85vw, 320px);
   height:           100vh;
+  height:           100dvh; // 100vh verdwijnt op iOS deels achter de browserbalk
+  box-sizing:       border-box;
   padding:          5rem $spacing-l $spacing-xl;
+  overflow-y:       auto;
   transition:       right $transition-normal;
   background-color: $navbar-background;
   box-shadow:       -2px 0 8px rgba($neutral-black, 0.2);
@@ -416,5 +419,50 @@ $nav-breakpoint: $screen-xl;
           0 0 15px rgba(230, 177, 122, 0.4);
       }
     }
+  }
+}
+
+// Leesbaarheid op mobiel: donkerbruin op cognac haalt maar 2,1:1
+@include mixins.media-down($nav-breakpoint) {
+  .logo,
+  .menuToggle { color: $neutral-cream; }
+
+  .logo[data-active="true"] { color: $neutral-cream; }
+
+  .menuToggle {
+    width:  44px;
+    height: 44px;
+  }
+
+  .mobileMenu .navLink a,
+  .mobileMenu .navLink button {
+    box-sizing:          border-box;
+    white-space:         normal;
+    color:               $neutral-off-white;
+    // Donkere waas over de baksteen: de textuur blijft, de tekst wint
+    background-image:    linear-gradient(rgba($primary-dark, 0.78), rgba($primary-dark, 0.78)), url('/textures/webp/brick_4_diff_2k.webp');
+    text-shadow:         none;
+    -webkit-text-stroke: 0;
+
+    &[data-active="true"],
+    &.active { color: $accent-golden-highlight; }
+  }
+
+  .mobileMenu .mobileAuthItem { padding: 0; }
+
+  .mobileMenu .mobileAuthBtn {
+    font-size: $font-size-m !important;
+    min-width: 0;
+  }
+}
+
+// Designgevel: hamburger en sluitknop lagen over elkaar
+@include mixins.media-down($nav-breakpoint) {
+  .fixedOverlay .mobileControls { margin-right: 3.5rem; }
+
+  .overlayCloseButton {
+    width:  44px;
+    height: 44px;
+    color:  $neutral-cream;
   }
 }

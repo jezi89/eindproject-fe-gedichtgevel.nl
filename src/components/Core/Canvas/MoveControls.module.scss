@@ -77,3 +77,26 @@
   color: vars.$feedback-warning;
   font-style: italic;
 }
+
+// Telefoon: groter, naast elkaar en met leesbaar contrast
+@media (max-width: 768px), (max-height: 500px) {
+  .moveLabel,
+  .status {
+    font-size: 0.875rem;
+    color:     vars.$neutral-darker;
+  }
+
+  .buttonGroup button {
+    font-size:  1rem;
+    min-height: 44px;
+    color:      vars.$neutral-darker;
+
+    &:disabled {
+      opacity:          1;
+      color:            vars.$neutral-mid;
+      background-color: vars.$neutral-light;
+    }
+
+    &.active { color: vars.$neutral-white; }
+  }
+}

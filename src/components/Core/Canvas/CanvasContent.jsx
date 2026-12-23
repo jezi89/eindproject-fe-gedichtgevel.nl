@@ -17,6 +17,9 @@ import {PerspectivePoem} from "./PerspectivePoem.jsx";
 
 import { DropShadowFilter } from 'pixi-filters';
 
+// Stabiele referentie: een inline [] zou de positie-memo elke render ongeldig maken
+const NO_LINES = [];
+
 export function CanvasContent({
   canvasWidth,
   canvasHeight,
@@ -84,7 +87,8 @@ export function CanvasContent({
     height,
     fontSize,
     lineHeight,
-    currentPoem?.lines || []
+    currentPoem?.lines ?? NO_LINES,
+    fontFamily
   );
 
   // Ensure poemId exists in URL
@@ -389,6 +393,13 @@ export function CanvasContent({
     ]
   );
 
+  // Regels staan ín de geschaalde PoemGroup; schermpixels moeten dus terug naar
+  // lokale eenheden, anders blijft een regel achter bij je vinger.
+  const getContentScale = useCallback(
+    () => (viewportRef.current?.scale.x || 1) * (groupRef.current?.scale.x || 1),
+    [viewportRef]
+  );
+
   const handlePointerMove = useCallback(
     (event) => {
       if (!isDraggingRef.current) {
@@ -414,6 +425,7 @@ export function CanvasContent({
              We hebben initialPixiPositions nodig. 
              Echter, 'dragStartLineOffsets' bevat nu OOK initialPixiX/Y (zie handlePointerDown aanpassing)
           */
+          const scale = getContentScale();
           dragStartLineOffsets.current.forEach((startData, lineIndex) => {
             const childIndex =
               lineIndex === -2 ? 0 : lineIndex === -1 ? 1 : lineIndex + 2;
@@ -433,8 +445,8 @@ export function CanvasContent({
               // Update Pixi position directly: Initial Pixi Pos + Delta
               // Gebruik startData.initialPixiX als source of truth
               if (startData.initialPixiX !== undefined) {
-                child.x = startData.initialPixiX + dx;
-                child.y = startData.initialPixiY + dy;
+                child.x = startData.initialPixiX + dx / scale;
+                child.y = startData.initialPixiY + dy / scale;
               }
             }
           });
@@ -442,7 +454,7 @@ export function CanvasContent({
         }
       }
     },
-    [updateCursorForMode] // setLineOverrides REMOVED
+    [updateCursorForMode, getContentScale] // setLineOverrides REMOVED
   );
 
   const handlePointerUp = useCallback(
@@ -471,12 +483,13 @@ export function CanvasContent({
             const dx = event.data.global.x - dragStartPos.current.x;
             const dy = event.data.global.y - dragStartPos.current.y;
 
+            const scale = getContentScale();
             const newOverrides = { ...lineOverridesRef.current };
             dragStartLineOffsets.current.forEach((startData, lineIndex) => {
               newOverrides[lineIndex] = {
                 ...newOverrides[lineIndex],
-                xOffset: startData.x + dx,
-                yOffset: startData.y + dy,
+                xOffset: startData.x + dx / scale,
+                yOffset: startData.y + dy / scale,
               };
             });
             setLineOverrides(newOverrides);
@@ -496,6 +509,7 @@ export function CanvasContent({
       contentRef,
       setPoemOffset,
       setLineOverrides,
+      getContentScale,
     ]
   );
 
@@ -750,6 +764,7 @@ export function CanvasContent({
           freeMode={perspFreeMode}
           corners={perspCorners}
           onCornersChange={onPerspCornersChange}
+          handleScale={1 / textPosition.scaleFactor}
           bounds={backgroundBounds}
           padding={(textPadding || 20) + 40}
         >

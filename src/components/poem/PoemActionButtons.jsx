@@ -57,6 +57,9 @@ export const PoemActionButtons = memo(({
             {showLabels && (
               <span className={styles.buttonText}>Declameer in Recorder</span>
             )}
+            {!showLabels && (
+              <span className={styles.shortLabel}>Spreek in</span>
+            )}
           </motion.button>
         )}
 
@@ -87,6 +90,9 @@ export const PoemActionButtons = memo(({
                 <span className={styles.expandIcon}>🎨</span>
                 {showLabels && (
                   <span className={styles.buttonText}>Open in canvas</span>
+                )}
+                {!showLabels && (
+                  <span className={styles.shortLabel}>Ontwerp</span>
                 )}
               </motion.button>
             )}
@@ -119,6 +125,11 @@ export const PoemActionButtons = memo(({
                   : animationPhase === "scrolling"
                   ? "Plaatsen..."
                   : "Toon volledig gedicht"}
+              </span>
+            )}
+            {!showLabels && (
+              <span className={styles.shortLabel}>
+                {isExpanded ? "Inklappen" : "Lees alles"}
               </span>
             )}
           </motion.button>

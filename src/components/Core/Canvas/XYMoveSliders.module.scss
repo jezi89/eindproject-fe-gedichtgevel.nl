@@ -418,3 +418,9 @@
     box-shadow: none;
   }
 }
+
+// Telefoon: het 400px brede paneel paste niet. Slepen met je vinger doet hetzelfde.
+@media (max-width: 768px), (max-height: 500px) {
+  .xyMoveContainer,
+  .xyMoveContainer:popover-open { display: none; }
+}

@@ -369,3 +369,12 @@
         max-height: 320px;
     }
 }
+
+@media (max-width: 768px) {
+    .maxButton {
+        font-size: 0.875rem;
+        padding: 0.375rem 0.75rem;
+        color: vars.$neutral-white;
+        background-color: vars.$primary-cognac;
+    }
+}

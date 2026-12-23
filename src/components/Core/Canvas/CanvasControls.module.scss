@@ -911,3 +911,19 @@
   color:        #fff !important;
   font-weight:  600;
 }
+
+// Telefoon: goud met crème tekst haalt 2,3:1. Cognac met wit haalt 7:1.
+@media (max-width: 768px), (max-height: 500px) {
+  .buttonGroup button.active,
+  .resetButton.active,
+  .chooseBackgroundButton {
+    color:            vars.$neutral-white;
+    background:       vars.$primary-cognac;
+  }
+
+  .sourceActive { background: vars.$primary-cognac !important; }
+
+  .qualityDescription { color: vars.$neutral-darker; }
+}
+
+

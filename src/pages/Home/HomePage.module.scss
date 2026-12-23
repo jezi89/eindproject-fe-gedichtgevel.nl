@@ -724,3 +724,35 @@ a
 
 	}
   }
+
+// USP-blok: was 11px op telefoons, met koppen die niet mochten afbreken
+@include media-down($screen-lg) {
+  .uspHeading {
+    min-width: 0;
+    height:    auto;
+    padding:   $spacing-xs $spacing-s;
+
+    h3 {
+      font-size:      1.25rem;
+      line-height:    1.3;
+      white-space:    normal;
+      letter-spacing: 0;
+    }
+  }
+
+  .uspContent p {
+    font-size:   1rem;
+    line-height: 1.5;
+    max-width:   32ch;
+  }
+
+  .uspContainer { gap: $spacing-xl; }
+}
+
+@media (max-width: 768px) {
+  .heroContainer { padding-inline: $spacing-m; }
+
+  .heroHeading { font-size: clamp(2rem, 9.5vw, 2.75rem); }
+
+  .heroParagraph { font-size: 1.125rem; line-height: 1.5; }
+}

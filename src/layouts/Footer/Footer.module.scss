@@ -68,7 +68,7 @@
   font-size:       $font-size-s;
   transition:      color $transition-normal;
   text-decoration: none;
-  color:           $neutral-mid-dark;
+  color:           $accent-greyish; // 8:1 op de donkere footer
 
   &:hover {
 	color: $accent-gold; // Using consistent heading color for hover
@@ -85,7 +85,7 @@
   font-family: $font-family-section-heading;
   font-size:   $font-size-xs;
   margin:      0;
-  color:       $neutral-mid-dark;
+  color:       $accent-greyish;
   }
 
 // Responsive Design
@@ -126,3 +126,26 @@
 	margin-top: $spacing-xl; // Even smaller on small screens
 	}
   }
+
+// Telefoon: twee kolommen halveert de lengte van de footer
+@include respond-to("mobile") {
+  .footerContent {
+    text-align:            left;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footerSection {
+    gap: $spacing-xs;
+
+    &:first-child { grid-column: 1 / -1; }
+  }
+
+  .footerSubtitle { font-size: $font-size-m; }
+
+  .footerLinks { gap: 0; }
+
+  .footerLink {
+    display: block;
+    padding: 0.75rem 0;
+  }
+}
