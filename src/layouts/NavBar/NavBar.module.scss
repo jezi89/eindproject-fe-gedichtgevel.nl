@@ -466,3 +466,7 @@ $nav-breakpoint: $screen-xl;
     color:  $neutral-cream;
   }
 }
+
+@include mixins.media-down($nav-breakpoint) {
+  .navbarContainer { padding: $spacing-xs $spacing-m; }
+}

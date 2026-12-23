@@ -161,7 +161,6 @@ export function DesignPage() {
   if (loading) {
     return (
       <div className={styles.stateContainer}>
-        <div className={styles.icon}>🎨</div>
         <h2>Canvas laden...</h2>
         <p className={styles.text}>Gedichtgegevens voorbereiden</p>
       </div>
@@ -172,7 +171,6 @@ export function DesignPage() {
   if (error) {
     return (
       <div className={styles.stateContainer}>
-        <div className={styles.icon}>❌</div>
         <h2>Er ging iets mis</h2>
         <p className={styles.text}>{error}</p>
         <button onClick={() => navigate("/")} className={styles.button}>
@@ -186,7 +184,6 @@ export function DesignPage() {
   if (!poemData) {
     return (
       <div className={styles.stateContainer}>
-        <div className={styles.icon}>📝</div>
         <h2>Geen gedichtgegevens beschikbaar</h2>
         <p className={styles.text}>
           Ga terug en selecteer een gedicht om te bewerken
@@ -202,15 +199,15 @@ export function DesignPage() {
   const getDataSourceMessage = () => {
     switch (dataSource) {
       case "saved-design":
-        return "✅ Opgeslagen ontwerp geladen";
+        return "Opgeslagen ontwerp geladen";
       case "navigation":
-        return "✅ Gedicht geladen uit zoekresultaten";
+        return "Gedicht geladen uit zoekresultaten";
       case "demo":
-        return "📝 Demo gedicht geladen";
+        return "Demo gedicht geladen";
       case "fallback":
-        return "🎨 Standaard demo gedicht geladen";
+        return "Standaard demo gedicht geladen";
       case "minimal":
-        return "⚠️ Minimale fallback data geladen";
+        return "Minimale fallback data geladen";
       default:
         return "";
     }

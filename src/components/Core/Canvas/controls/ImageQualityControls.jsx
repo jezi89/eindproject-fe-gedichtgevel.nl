@@ -1,5 +1,6 @@
 // src/components/Core/Canvas/controls/ImageQualityControls.jsx
 
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React from "react";
 import styles from "../CanvasControls.module.scss";
 import qualityStyles from "../QualityControls.module.scss";
@@ -35,13 +36,13 @@ export default function ImageQualityControls({
 				className={styles.sectionHeader}
 				onClick={() => setQualitySectionOpen(!qualitySectionOpen)}
 			>
-				<h3>📷 Afbeeldingskwaliteit</h3>
+				<h3>Afbeeldingskwaliteit</h3>
 				<span
 					className={`${styles.sectionToggle} ${
 						!qualitySectionOpen ? styles.collapsed : ""
 					}`}
 				>
-					▼
+					<Icon name="chevron" />
 				</span>
 			</button>
 

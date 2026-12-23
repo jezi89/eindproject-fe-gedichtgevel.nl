@@ -1,5 +1,6 @@
  // src/components/Core/Canvas/components/controls/LayoutControls.jsx
 
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React from "react";
 import styles from "../CanvasControls.module.scss";
 import optimizationStyles from "../OptimizationControls.module.scss";
@@ -46,13 +47,13 @@ export default function LayoutControls({
         className={styles.sectionHeader}
         onClick={() => setLayoutSectionOpen(!layoutSectionOpen)}
       >
-        <h3>📐 Layout & Positie</h3>
+        <h3>Layout & Positie</h3>
         <span
           className={`${styles.sectionToggle} ${
             !layoutSectionOpen ? styles.collapsed : ""
           }`}
         >
-          ▼
+          <Icon name="chevron" />
         </span>
       </button>
 
@@ -76,7 +77,7 @@ export default function LayoutControls({
               htmlFor="textOptimization"
               className={optimizationStyles.optimizationTitle}
             >
-              <span>✨ Scherper Tekst</span>
+              <span>Scherper Tekst</span>
               <span>(Print Kwaliteit)</span>
             </label>
           </div>
@@ -112,7 +113,7 @@ export default function LayoutControls({
               className={styles.iconResetButton}
               onClick={onResetLineHeight}
             >
-              ↺
+              <Icon name="reset" />
             </button>
           </div>
         </div>
@@ -164,7 +165,7 @@ export default function LayoutControls({
                 onClick={() => onSkewXChange(0)}
                 title="Reset horizontale skew"
               >
-                ↺
+                <Icon name="reset" />
               </button>
             </div>
           </div>
@@ -195,7 +196,7 @@ export default function LayoutControls({
                 onClick={() => onSkewXChange(globalSkewX)}
                 title="Reset naar globale skew"
               >
-                ↺
+                <Icon name="reset" />
               </button>
             </div>
           </div>
@@ -223,7 +224,7 @@ export default function LayoutControls({
                 onClick={() => onSkewYChange(0)}
                 title="Reset verticale skew"
               >
-                ↺
+                <Icon name="reset" />
               </button>
             </div>
           </div>
@@ -254,7 +255,7 @@ export default function LayoutControls({
                 onClick={() => onSkewYChange(globalSkewY)}
                 title="Reset naar globale skew"
               >
-                ↺
+                <Icon name="reset" />
               </button>
             </div>
           </div>
@@ -283,7 +284,7 @@ export default function LayoutControls({
               type="button"
               onClick={() => onResetPerspCorners && onResetPerspCorners()}
             >
-              ↺ Hoeken terugzetten (recht)
+              Hoeken terugzetten (recht)
             </button>
           </div>
         ) : (
@@ -313,7 +314,7 @@ export default function LayoutControls({
                   onClick={() => onPerspXChange(0)}
                   title="Reset horizontaal perspectief"
                 >
-                  ↺
+                  <Icon name="reset" />
                 </button>
               </div>
             </div>
@@ -338,7 +339,7 @@ export default function LayoutControls({
                   onClick={() => onPerspYChange(0)}
                   title="Reset verticaal perspectief"
                 >
-                  ↺
+                  <Icon name="reset" />
                 </button>
               </div>
             </div>
@@ -396,7 +397,7 @@ export default function LayoutControls({
             onClick={onResetViewport}
             title="Reset camera naar midden van achtergrond"
           >
-            🎯 Reset Camera
+            Camera terugzetten
           </button>
         </div>
 

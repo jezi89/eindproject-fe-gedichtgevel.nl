@@ -7,6 +7,7 @@
  * @module components/account/StatsSection
  */
 
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import {useUserStats} from '@/hooks/account/useUserStats';
 import styles from './StatsSection.module.scss';
 
@@ -44,7 +45,7 @@ export function StatsSection() {
                 <div className={styles.errorMessage}>
                     <span>{error}</span>
                     <button onClick={clearError} className={styles.closeError}>
-                        ✕
+                        <Icon name="close" />
                     </button>
                 </div>
             )}
@@ -52,7 +53,6 @@ export function StatsSection() {
             {/* Summary Cards */}
             <div className={styles.summaryGrid}>
                 <div className={styles.summaryCard}>
-                    <div className={styles.cardIcon}>⭐</div>
                     <div className={styles.cardContent}>
                         <h3>Totaal Favorieten</h3>
                         <p className={styles.statNumber}>{summary.totalFavorites}</p>
@@ -60,7 +60,6 @@ export function StatsSection() {
                 </div>
 
                 <div className={styles.summaryCard}>
-                    <div className={styles.cardIcon}>✍️</div>
                     <div className={styles.cardContent}>
                         <h3>Favoriete Dichter</h3>
                         <p className={styles.statText}>{summary.mostFavoritedAuthor}</p>
@@ -68,7 +67,6 @@ export function StatsSection() {
                 </div>
 
                 <div className={styles.summaryCard}>
-                    <div className={styles.cardIcon}>📅</div>
                     <div className={styles.cardContent}>
                         <h3>Laatste Activiteit</h3>
                         <p className={styles.statText}>{summary.lastActivity}</p>
@@ -76,7 +74,6 @@ export function StatsSection() {
                 </div>
 
                 <div className={styles.summaryCard}>
-                    <div className={styles.cardIcon}>📊</div>
                     <div className={styles.cardContent}>
                         <h3>Deze Maand</h3>
                         <p className={styles.statNumber}>{summary.activeThisMonth}</p>
@@ -89,7 +86,6 @@ export function StatsSection() {
                 {/* Top Authors */}
                 <div className={styles.detailCard}>
                     <h3 className={styles.detailTitle}>
-                        <span className={styles.detailIcon}>🏆</span>
                         Top Dichters
                     </h3>
                     {stats.topAuthors?.length > 0 ? (
@@ -110,7 +106,6 @@ export function StatsSection() {
                 {/* Monthly Activity */}
                 <div className={styles.detailCard}>
                     <h3 className={styles.detailTitle}>
-                        <span className={styles.detailIcon}>📈</span>
                         Activiteit (6 maanden)
                     </h3>
                     {dailyActivity?.length > 0 ? (
@@ -142,7 +137,6 @@ export function StatsSection() {
                 {/* Favorite Themes */}
                 <div className={styles.detailCard}>
                     <h3 className={styles.detailTitle}>
-                        <span className={styles.detailIcon}>🎨</span>
                         Favoriete Thema's
                     </h3>
                     {favoriteThemes?.length > 0 ? (
@@ -168,7 +162,6 @@ export function StatsSection() {
                 {/* Recent Activity */}
                 <div className={styles.detailCard}>
                     <h3 className={styles.detailTitle}>
-                        <span className={styles.detailIcon}>🕐</span>
                         Recente Activiteit
                     </h3>
                     {stats.recentActivity?.length > 0 ? (

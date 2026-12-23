@@ -1,3 +1,4 @@
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React, {memo} from 'react';
 import styles from './ResponsiveLayout.module.scss';
 
@@ -52,7 +53,7 @@ export const ResponsiveLayout = memo(
               onClick={layout.toggleControls}
               aria-label="Open styling controls"
             >
-              ☰
+              <Icon name="menu" />
             </button>
           )}
 
@@ -62,7 +63,7 @@ export const ResponsiveLayout = memo(
               onClick={layout.toggleNav}
               aria-label="Open navigation"
             >
-              ☰
+              <Icon name="menu" />
             </button>
           )}
         </div>

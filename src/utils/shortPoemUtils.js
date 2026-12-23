@@ -10,33 +10,6 @@
 
 
 /**
- * Calculates how many lines are hidden in preview mode
- * SIMPLE LOGIC: Only line-level counting
- * @param {Object} poem - Gedicht object met lines array
- * @param {Object} expandablePreview - Resultaat van createExpandablePreview
- * @returns {Object} { hiddenLineCount, hiddenWordCount, displayText }
- */
-export const calculateHiddenContent = (poem, expandablePreview) => {
-  if (!poem || !poem.lines || !expandablePreview) {
-    return { hiddenLineCount: 0, hiddenWordCount: 0, displayText: "" };
-  }
-
-  // Simple calculation: number of hidden lines
-  const hiddenLineCount = expandablePreview.hiddenContent.length;
-
-  return {
-    hiddenLineCount,
-    hiddenWordCount: 0,
-    displayText:
-      hiddenLineCount > 0
-        ? `${hiddenLineCount} ${
-            hiddenLineCount === 1 ? "regel" : "regels"
-          } verborgen`
-        : "",
-  };
-};
-
-/**
  * SIMPLE PREVIEW LOGIC: Back to original, working implementation
  * Only poems > 4 lines are expandable
  * Preview = first 4 lines, Hidden = lines from line 5

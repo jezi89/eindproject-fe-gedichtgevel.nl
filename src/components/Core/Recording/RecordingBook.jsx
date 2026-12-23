@@ -1,3 +1,4 @@
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React, {useRef, useState, useContext, useEffect, useMemo} from 'react';
 import {useLocation, useNavigate} from 'react-router';
 import {AltSearchBar} from './ui/AltSearchBar';
@@ -47,7 +48,7 @@ const TimerDisplay = () => {
             const displayElement = displayRef.current;
             if (displayElement) {
                 const formatted = formatRecordingTime(timeInMs);
-                displayElement.textContent = `🔴 ${formatted}`;
+                displayElement.textContent = formatted;
             }
         });
 
@@ -57,8 +58,8 @@ const TimerDisplay = () => {
     }, [isRecording, subscribeToTimer]);
 
     return (
-        <div ref={displayRef}>
-            {isRecording ? '🔴 00:00' : currentTime}
+        <div ref={displayRef} className={isRecording ? componentStyles.recordingTime : undefined}>
+            {isRecording ? '00:00' : currentTime}
         </div>
     );
 };
@@ -289,7 +290,7 @@ export function RecordingBook() {
                           className={componentStyles.CloseOverlayButton}
                           onClick={() => setShowOverlay(false)}
                         >
-                          ✕
+                          <Icon name="close" />
                         </button>
                       </div>
                       {results.length > 0 ? (
@@ -418,7 +419,7 @@ export function RecordingBook() {
                         }
                       >
                         {controlsState.recordedAudioBlob
-                          ? "💾 OPSLAAN"
+                          ? "OPSLAAN"
                           : "GEEN OPNAME"}
                       </button>
                     </div>
@@ -490,7 +491,7 @@ export function RecordingBook() {
                                       cursor: "pointer",
                                     }}
                                   >
-                                    🗑️
+                                    <Icon name="trash" />
                                   </button>
                                 </div>
                               </li>

@@ -28,9 +28,9 @@ export function MoveControls({moveMode, setMoveMode, selectedLines, clearSelecti
         statusText = "Click lines to select them";
     } else if (moveMode === 'line') {
         if (selectionCount === 0) {
-            statusText = "⚠️ No lines selected";
+            statusText = "No lines selected";
         } else {
-            statusText = `✓ Moving ${selectionCount} line${selectionCount > 1 ? 's' : ''}`;
+            statusText = `Moving ${selectionCount} line${selectionCount > 1 ? 's' : ''}`;
         }
     } else if (moveMode === 'poem') {
         statusText = "Moving entire poem";

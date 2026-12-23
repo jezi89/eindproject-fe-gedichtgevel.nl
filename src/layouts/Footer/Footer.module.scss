@@ -138,6 +138,9 @@
     gap: $spacing-xs;
 
     &:first-child { grid-column: 1 / -1; }
+
+    // Lange lijst links, twee korte rechts onder elkaar
+    &:nth-child(2) { grid-row: span 2; }
   }
 
   .footerSubtitle { font-size: $font-size-m; }

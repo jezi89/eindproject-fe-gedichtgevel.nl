@@ -952,3 +952,13 @@ align-items:     center;
     max-width: 20rem;
   }
 }
+
+.recordingTime::before {
+  display:       inline-block;
+  width:         0.6em;
+  height:        0.6em;
+  margin-right:  0.4em;
+  content:       "";
+  border-radius: 50%;
+  background:    $feedback-error;
+}

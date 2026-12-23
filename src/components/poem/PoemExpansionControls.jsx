@@ -1,6 +1,6 @@
 /**
  * PoemExpansionControls Component
- * Shows ellipsis and expand/collapse button
+ * Shows the actions below a collapsed poem
  * Extracted from PoemResultItem for clarity
  */
 
@@ -14,7 +14,7 @@ import {ellipsisVariants} from '@/utils/animationVariants.js';
  * @param {string} props.animationPhase
  * @param {boolean} [props.canvasMode]
  * @param {boolean} props.canExpand
- * @param {string} [props.displayMode]
+ * @param {number} props.lineCount
  * @param {Function} [props.onLoadInCanvas]
  * @param {Function} props.onNavigateToCanvas
  * @param {Function} [props.onNavigateToRecording]
@@ -27,13 +27,12 @@ export const PoemExpansionControls = ({
                                           animationPhase,
                                           canvasMode = false,
                                           canExpand,
-                                          displayMode = 'search',
+                                          lineCount = 0,
                                           onLoadInCanvas,
                                           onNavigateToCanvas,
                                           onNavigateToRecording,
                                           onToggle,
-                                          styles,
-                                          showLabels = true
+                                          styles
                                       }) => {
     if (!canExpand) return null;
 
@@ -44,22 +43,17 @@ export const PoemExpansionControls = ({
                     key="ellipsis-and-button"
                     {...ellipsisVariants}
                 >
-                    <div className={styles.ellipsisSection}>
-                        <p className={styles.previewEllipsis}>...</p>
-                    </div>
-
                     <PoemActionButtons
                         canvasMode={canvasMode}
                         isExpanded={false}
                         canExpand={canExpand}
                         animationPhase={animationPhase}
-                        displayMode={displayMode}
+                        lineCount={lineCount}
                         onLoadInCanvas={onLoadInCanvas}
                         onNavigateToCanvas={onNavigateToCanvas}
                         onNavigateToRecording={onNavigateToRecording}
                         onToggle={onToggle}
                         styles={styles}
-                        showLabels={showLabels}
                     />
                 </motion.div>
             )}

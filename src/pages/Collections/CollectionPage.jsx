@@ -1,3 +1,4 @@
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -115,7 +116,7 @@ export function CollectionPage() {
                     />
                   ) : (
                     <div className={styles.noImage}>
-                      <span>📝</span>
+                      <span>Geen voorbeeld</span>
                     </div>
                   )}
                 </div>
@@ -134,14 +135,14 @@ export function CollectionPage() {
                     <div className={styles.photoInfo}>
                       {design.design_settings.backgroundImage.alt && (
                         <p className={styles.photoAlt}>
-                          📸 {design.design_settings.backgroundImage.alt}
+                          {design.design_settings.backgroundImage.alt}
                         </p>
                       )}
                       <div className={styles.photoMeta}>
                         {design.design_settings.backgroundImage
                           .photographer && (
                           <span className={styles.photographer}>
-                            👤{" "}
+                            Foto:{" "}
                             {
                               design.design_settings.backgroundImage
                                 .photographer
@@ -151,7 +152,7 @@ export function CollectionPage() {
                         {design.design_settings.backgroundImage.width &&
                           design.design_settings.backgroundImage.height && (
                             <span className={styles.dimensions}>
-                              📐 {design.design_settings.backgroundImage.width}{" "}
+                              {design.design_settings.backgroundImage.width}{" "}
                               × {design.design_settings.backgroundImage.height}
                             </span>
                           )}
@@ -187,8 +188,9 @@ export function CollectionPage() {
                       className={styles.deleteBtn}
                       onClick={(e) => handleDeleteClick(design.id, e)}
                       title="Ontwerp verwijderen"
+                      aria-label="Ontwerp verwijderen"
                     >
-                      🗑️
+                      <Icon name="trash" />
                     </button>
                   )}
                 </div>

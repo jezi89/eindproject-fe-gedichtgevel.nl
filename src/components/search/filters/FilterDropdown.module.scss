@@ -85,40 +85,6 @@
     }
 }
 
-.maxButton {
-    padding: 0.25rem 0.75rem;
-    margin-left: 0.5rem;
-    background-color: var(--primary-color, vars.$primary-flame);
-    border: none;
-    border-radius: 4px;
-    color: vars.$neutral-light;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover {
-        background-color: rgba(vars.$primary-flame, 0.8);
-        transform: scale(1.05);
-    }
-
-    &:active {
-        transform: scale(0.95);
-    }
-
-    @media (max-width: 768px) {
-        font-size: 0.75rem;
-        padding: 0.2rem 0.6rem;
-    }
-
-    @media (max-width: 480px) {
-        font-size: 0.625rem;
-        padding: 0.15rem 0.5rem;
-    }
-}
-
 .dropdownArrow {
     position: relative;
     width: 1.3125rem;
@@ -370,11 +336,98 @@
     }
 }
 
+// De gekozen waarde staat alleen op smalle schermen in de knop
+.currentValue { display: none; }
+
+.noLimitButton {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 0.75rem;
+    font-family: vars.$font-family-body;
+    font-size: 1rem;
+    color: vars.$neutral-light;
+    background: transparent;
+    border: 1px solid rgba(vars.$neutral-light, 0.35);
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}
+
+// Telefoon: drie filters op één regel, met de keuze in plaats van alleen het label
 @media (max-width: 768px) {
-    .maxButton {
+    .filterDropdown {
+        position: static; // menu's richten zich op de hele filterregel
+        width: 100%;
+    }
+
+    .dropdownButton {
+        justify-content: space-between;
+        gap: 0.25rem;
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0 0.5rem;
+        letter-spacing: 0;
+    }
+
+    .dropdownValue {
+        position: absolute; // blijft leesbaar voor schermlezers
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .currentValue {
+        display: block;
+        overflow: hidden;
+        font-family: vars.$font-family-body;
         font-size: 0.875rem;
-        padding: 0.375rem 0.75rem;
-        color: vars.$neutral-white;
-        background-color: vars.$primary-cognac;
+        font-weight: 400;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: vars.$neutral-cream;
+    }
+
+    .dropdownArrow {
+        width: 0.625rem;
+        height: 0.5rem;
+        margin-left: 0;
+    }
+
+    .dropdownMenu,
+    .dropdownMenuSlider {
+        top: calc(100% + 0.25rem);
+        right: 0;
+        left: 0;
+        box-sizing: border-box;
+        width: auto;
+        max-width: none;
+        transform: none;
+        animation: none;
+        background-color: vars.$neutral-darker;
+    }
+
+    .dropdownOption {
+        justify-content: flex-start;
+        min-height: 44px;
+        font-family: vars.$font-family-body;
+        font-size: 1rem;
+    }
+
+    .checkIcon,
+    .countBadge { margin-left: auto; }
+
+    .countBadge {
+        padding: 0;
+        font-weight: 400;
+        color: vars.$accent-greyish;
+        background: none;
+        box-shadow: none;
     }
 }

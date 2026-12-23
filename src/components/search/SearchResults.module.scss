@@ -247,29 +247,6 @@
   }
 
 
-.ellipsisSection {
-  flex-shrink: 0;
-  margin:      $spacing-s 0; text-align: center;
-  }
-
-.previewEllipsis {
-  font-family: $font-family-body;
-  font-size:   $font-size-sm-md;
-  margin:      0;
-  text-align:  center;
-  color:       $neutral-mid;
-  }
-
-.hiddenContentIndicator {
-  font-family: $font-family-body;
-  font-size:   $font-size-xs;
-  font-style:  italic;
-  margin:      $spacing-xs 0;
-  text-align:  center;
-  opacity:     0.8;
-  color:       $neutral-mid-dark;
-  }
-
 .expansionPlaceholder {
   position: relative;
   overflow: visible !important;
@@ -287,77 +264,6 @@
   min-height:     fit-content;
   padding-top:    $spacing-xs;
   padding-bottom: $spacing-m;
-  }
-
-.poemSeparator {
-  display:         flex;
-  align-items:     center;
-  justify-content: center;
-  width:           100%;
-  margin-top:      $spacing-m;
-  margin-bottom:   $spacing-s;
-  padding:         $spacing-s 0;
-  cursor:          default;
-  gap:             $spacing-s;
-  contain:         layout;
-
-  .separatorDingbat {
-	font-size:   1.2rem;
-	line-height: 1;
-	display:     inline-block;
-	width:       1.2em;
-	height:      1.2em;
-	transition:  color $transition-normal, opacity $transition-normal;
-	transform:   rotate(90deg);
-	text-align:  center;
-	opacity:     0.5;
-	color:       $neutral-mid;
-	will-change: opacity;
-
-	&:nth-child(2) {
-	  opacity: 0.7;
-	  }
-
-	&:nth-child(3) {
-	  opacity: 0.5;
-	  }
-	}
-
-  &:hover .separatorDingbat {
-	opacity: 0.8;
-	color:   $primary-light;
-	}
-  }
-
-.buttonContainer {
-  display:         flex;
-  align-items:     flex-start;
-  flex-shrink:     0;
-  justify-content: center;
-  width:           100%;
-  margin-top:      $spacing-m;
-  padding-top:     $spacing-m;
-  border-top:      1px solid rgba($neutral-mid, 0.1);
-  gap:             $spacing-s;
-
-  &.sideLayout {
-    padding-top: 0;
-    border-top: none;
-    gap: $spacing-m;
-
-    @include respond-to("mobile") {
-      flex-direction: column;
-      gap: $spacing-s;
-    }
-  }
-  }
-
-.collapseButton {
-  background-color: color.adjust($primary-cognac, $lightness: -5%);
-
-  &.inContainer {
-    margin-top: 0;
-  }
   }
 
 .fullPoemText {
@@ -421,72 +327,6 @@
   padding:        0;
   padding-top:    $spacing-xs;
   padding-bottom: $spacing-xs;
-  }
-
-.expandIcon {
-  font-size:       $font-size-xxxs;
-  font-weight:     bold;
-  display:         inline-flex;
-  align-items:     center;
-  justify-content: center;
-  width:           $size-icon;
-  height:          $size-icon;
-  margin-right:    $spacing-xs;
-  transition:      transform $transition-fast;
-  }
-
-.expandButton {
-  @include button-base;
-  font-size:        $font-size-s; font-weight: $font-weight-semibold;
-  position:         relative;
-  z-index:          1;
-  min-height:       $height-min-button;
-  padding:          $spacing-s $spacing-xs;
-  transition:       all $transition-fast;
-  color:            $neutral-white;
-  border:           $border-width-regular solid transparent;
-
-  background-color: $primary-cognac;
-  box-shadow:       $shadow-sm;
-
-  &:hover:not(:disabled) {
-	transform:        translateY(-2px);
-	background-color: color.adjust($primary-cognac, $lightness: -10%);
-	box-shadow:       $shadow-md;
-	}
-
-  &:disabled {
-	cursor:    not-allowed;
-	transform: none;
-	opacity:   0.6;
-	}
-  }
-
-.canvasButton {
-  border-color:     transparent;
-  background-color: $secondary-carribean-current;
-
-  &:hover:not(:disabled) {
-	background-color: color.adjust($secondary-carribean-current, $lightness: -10%);
-	}
-
-  .expandIcon {
-	font-size: $font-size-xxs;
-	}
-  }
-
-.loadCanvasButton {
-  color:            $neutral-soft-black;
-  border-color:     transparent;
-  background-color: $accent-gold; // Was $camel;
-
-  &:hover:not(:disabled) {
-	background-color: color.adjust($accent-gold, $lightness: -10%); // Was $camel
-	}
-
-  .expandIcon {
-	font-size: $font-size-xxs;
-	}
   }
 
 .nonExpandableActions {
@@ -740,10 +580,6 @@
 	padding-top: $spacing-s;
 	}
 
-  .expandButton {
-	font-size: $font-size-xs;
-	padding:   $spacing-xs $spacing-s;
-	}
 
   .singleResult,
   .twoColumns,
@@ -788,8 +624,6 @@
     .addressContainer {
       white-space: normal;
       word-wrap:   break-word;
-      hyphens:     auto;
-      width:       100%;
     }
 
     // Smaller font for poem content on mobile
@@ -1059,9 +893,6 @@
 	transform: translateY(0) scale(0.98);
 	}
 
-  .buttonContainer {
-	margin-bottom: $spacing-s;
-	}
   }
 
 .doubleClickToastInline {
@@ -1135,39 +966,27 @@
 
 
 .addressContainer {
-  display:         flex;
-  flex-direction:  column;
-  align-items:     flex-start;
-  width:           100%;
-  margin:          -$spacing-xs $spacing-m $spacing-xs;
-  padding:         $spacing-xs $spacing-s;
-  border-radius:   $border-radius-sm;
-  background-color: rgba($neutral-mid, 0.05);
-  gap:             $spacing-xxs;
+  font-size: $font-size-xs;
+  line-height: $line-height-snug;
+  padding: $spacing-s $spacing-m 0;
 }
 
 .addressText {
-  font-size:   $font-size-xs;
-  font-style:  italic;
-  line-height: $line-height-snug;
-  color:       $neutral-mid-dark;
+  margin-right: $spacing-xs;
+  color: $neutral-dark;
 }
 
 .mapsLink {
-  font-size:       $font-size-xs;
-  font-weight:     $font-weight-semibold;
-  white-space:     nowrap;
-  text-decoration: none;
-  transition:      color $transition-fast;
-  color:           $secondary-carribean-current;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  color: $secondary-carribean-current;
 
-  &:hover {
-    text-decoration: underline;
-    color:           $primary-cognac;
-  }
+  &:hover { color: $primary-cognac; }
 
-  &:focus {
-    outline:        2px solid $primary-cognac;
+  &:focus-visible {
+    outline: 2px solid $primary-cognac;
     outline-offset: 2px;
   }
 }
@@ -1229,54 +1048,85 @@
         }
     }
 
-    :global(.SearchResults_expandButton__3F8q_) {
-        font-size: 1rem;
-        padding: 0.5rem;
-        width: 36px;
-        height: 36px;
-        min-width: unset;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-top: 0.5rem;
-        position: relative;
-        z-index: 20;
-        cursor: pointer;
-
-
-        .SearchResults_expandIcon__3F8q_ {
-            margin-right: 0;
-            font-size: 1.2rem;
-        }
-    }
 }
 
-// Korte knoplabels: alleen op telefoons, waar eerst enkel een emoji stond
-.shortLabel { display: none; }
+// =======================================================
+// ACTIES ONDER EEN GEDICHT
+// Lezen staat voorop; de twee andere acties zijn stille tekstknoppen.
+// =======================================================
+.poemActions {
+  flex-shrink: 0;
+  width:       100%;
+  margin-top:  $spacing-s;
+}
 
-@media (max-width: 768px) {
-  .shortLabel { display: inline; }
+.readToggle {
+  @include button-reset;
+  font-family: $font-family-body;
+  font-size:   1rem;
+  font-weight: $font-weight-semibold;
+  display:     inline-flex;
+  align-items: center;
+  min-height:  44px;
+  cursor:      pointer;
+  color:       $primary-cognac;
+  gap:         0.375rem;
 
-  .expandButton {
-    min-height: 44px;
-    padding:    $spacing-xs $spacing-s;
-  }
+  &:hover { color: $primary-dark; }
 
-  .cardHeader .poemTitle { font-size: $font-size-m; }
+  &:disabled { cursor: default; }
+}
 
-  .cardHeader .poemAuthor {
-    font-size: $font-size-s;
-    color:     $neutral-dark;
-  }
+.actionRow {
+  display:    flex;
+  margin-top: $spacing-xs;
+  border-top: 1px solid rgba($primary-dark, 0.18);
+}
 
-  .poemText { font-size: $font-size-sm-md; }
+.actionLink {
+  @include button-reset;
+  font-family: $font-family-body;
+  font-size:   1rem;
+  flex:        1;
+  min-height:  48px;
+  padding:     0 $spacing-xs;
+  cursor:      pointer;
+  color:       $primary-dark;
 
-  .hiddenContentIndicator {
-    opacity: 1;
-    color:   $neutral-dark;
+  & + & { border-left: 1px solid rgba($primary-dark, 0.18); }
+
+  &:hover {
+    text-decoration:       underline;
+    text-underline-offset: 4px;
+    color:                 $primary-cognac;
   }
 }
+
+.readToggle,
+.actionLink,
+.favoriteButton {
+  &:focus-visible {
+    outline:        2px solid $primary-cognac;
+    outline-offset: -2px;
+  }
+}
+
+.favoriteButton {
+  @include button-reset;
+  font-size:       1.5rem;
+  position:        absolute;
+  top:             $spacing-xs;
+  right:           $spacing-xs;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  width:           44px;
+  height:          44px;
+  cursor:          pointer;
+  color:           $primary-cognac;
+}
+
+.cardHeader { padding-inline: calc(44px + #{$spacing-s}); }
 
 @media (max-width: 768px) {
   // Kaarten vulden niet de breedte: een lange regel duwde de kaart buiten beeld,
@@ -1286,8 +1136,80 @@
   .resultsList > * { min-width: 0; }
 
   .resultCard {
-    box-sizing: border-box;
-    min-width:  0;
-    max-width:  100%;
+    box-sizing:    border-box;
+    min-width:     0;
+    max-width:     100%;
+    margin-bottom: 0;
+    border-radius: $border-radius-sm;
+  }
+
+  .cardHeader {
+    min-height:    0;
+    padding:       $spacing-m;
+    padding-right: calc(44px + #{$spacing-s});
+    padding-bottom: 0;
+    text-align:    left;
+    border-bottom: none;
+    border-radius: inherit;
+
+    .poemTitle {
+      font-family: $font-family-title;
+      font-size:   1.375rem;
+      font-weight: $font-weight-bold;
+      line-height: 1.2;
+      margin:      0 0 0.25rem;
+      overflow-wrap: break-word;
+    }
+
+    .poemAuthor {
+      font-size:  1rem;
+      max-height: none;
+      color:      $neutral-dark;
+    }
+  }
+
+  .addressContainer { padding-top: $spacing-xxs; }
+
+  .addressText { display: block; }
+
+  .poemContent {
+    padding:        $spacing-m;
+    padding-bottom: 0;
+  }
+
+  // Doorlopende regels springen in, zodat je ziet waar een nieuwe versregel begint
+  .poemLine {
+    font-size:      1rem;
+    line-height:    1.5;
+    box-sizing:     border-box;
+    margin:         0;
+    padding-left:   1.25em;
+    text-indent:    -1.25em;
+    letter-spacing: 0;
+  }
+
+  .nonExpandableActions {
+    width:      100%;
+    margin-top: $spacing-xs;
+  }
+
+  .poemActions .actionRow { margin-top: 0; }
+}
+
+.overviewMobile { display: none; }
+
+@media (max-width: 768px) {
+  // De cirkel van 200px vulde een half scherm om één getal te tonen
+  .resultsOverview { display: none; }
+
+  .overviewMobile {
+    display: block;
+
+    .simpleCount,
+    .simpleLabel {
+      font-size:   1rem;
+      font-weight: $font-weight-regular;
+      color:       $neutral-cream;
+    }
   }
 }

@@ -51,16 +51,16 @@ export function FilterDropdown({
         if (type === 'era') {
             // Multi-select: show count or "Alle Tijdperken"
             if (selectedValues.length === 0) {
-                return 'Alle Tijdperken';
+                return 'Tijdperk';
             } else if (selectedValues.length === 1) {
                 const era = Object.values(ERAS).find(e => e.id === selectedValues[0]);
                 return era ? era.label : 'Selecteer tijdperk';
             } else {
-                return `${selectedValues.length} geselecteerd`;
+                return `${selectedValues.length} periodes`;
             }
         }
         if (type === 'language') {
-            return value === 'en' ? 'Engels' : 'Selecteer taal';
+            return value === 'en' ? 'Engels' : 'Alle talen';
         }
         return 'Selecteer...';
     };
@@ -205,8 +205,10 @@ export function FilterDropdown({
             <button
                 className={`${styles.dropdownButton} ${isOpen ? styles.open : ''} ${isActive() ? styles.active : ''}`}
                 onClick={() => setIsOpen(!isOpen)}
+                aria-expanded={isOpen}
             >
                 <span className={styles.dropdownValue}>{getLabel()}</span>
+                <span className={styles.currentValue}>{getDisplayValue()}</span>
                 <div className={styles.dropdownArrow}>
                     <svg className={styles.arrowVector} viewBox="0 0 21 16">
                         <path d="M0 0L21 0L10.5 15L0 0Z" fill="#EFEFEF"/>

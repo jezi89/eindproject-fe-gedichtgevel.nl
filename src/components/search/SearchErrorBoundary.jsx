@@ -49,7 +49,6 @@ export class SearchErrorBoundary extends Component {
             return (
                 <div className={styles.errorBoundary}>
                     <div className={styles.errorContainer}>
-                        <div className={styles.errorIcon}>⚠️</div>
                         <h3 className={styles.errorTitle}>
                             Er is iets misgegaan met zoeken
                         </h3>
