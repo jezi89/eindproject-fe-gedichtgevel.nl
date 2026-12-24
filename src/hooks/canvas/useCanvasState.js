@@ -44,6 +44,20 @@ export function useCanvasState() {
     DEFAULT_POEM_OFFSET,
     { deserialize: deserializePoemOffset }
   );
+  // Schaal en draaiing van het gedicht als geheel; komen uit de mobiele editor
+  const [poemScale, setPoemScale] = usePersistedState(
+    PERSISTED_KEYS.POEM_SCALE,
+    1
+  );
+  const [poemRotation, setPoemRotation] = usePersistedState(
+    PERSISTED_KEYS.POEM_ROTATION,
+    0
+  );
+  // Geopende plek op de foto, tot die op dit canvas is toegepast
+  const [pendingPlacement, setPendingPlacement] = useState(null);
+  const getPlacementRef = useRef(null);
+  const [paintStyle, setPaintStyle] = useState(null);
+
   // moveMode should always start as "edit" - do NOT persist to avoid mode confusion
   const [moveMode, setMoveMode] = useState("edit");
 
@@ -338,6 +352,15 @@ export function useCanvasState() {
     setPerspCorners,
     poemOffset,
     setPoemOffset,
+    poemScale,
+    setPoemScale,
+    poemRotation,
+    setPoemRotation,
+    pendingPlacement,
+    setPendingPlacement,
+    getPlacementRef,
+    paintStyle,
+    setPaintStyle,
     moveMode,
     setMoveMode,
     userHasAdjusted,

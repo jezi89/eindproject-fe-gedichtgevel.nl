@@ -69,6 +69,7 @@ body {
 
 .app-content {
   flex: 1;
+  min-width: 0; // anders duwt een scrollende rij de pagina breder dan het scherm
 
   }
 

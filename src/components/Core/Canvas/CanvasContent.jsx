@@ -9,6 +9,7 @@ import {useFontManager} from "@/hooks/canvas/useFontManager.js";
 import {useTextStyles} from "@/hooks/canvas/useTextStyles.js";
 import {useResponsiveTextPosition} from "@/hooks/canvas/useResponsiveTextPosition.js";
 import {usePixiAutoRender} from "@/hooks/canvas/usePixiAutoRender.js";
+import {usePhotoPlacement} from "@/hooks/canvas/usePhotoPlacement.js";
 import {useAutoRecenter} from "@/hooks/canvas/useAutoRecenter.js";
 import {debugManager} from "@/debug/DebugManager.js";
 import {BackgroundImage} from "./BackgroundImage.jsx";
@@ -53,6 +54,14 @@ export function CanvasContent({
   appRef,
   poemOffset,
   setPoemOffset,
+  poemScale = 1,
+  setPoemScale,
+  poemRotation = 0,
+  setPoemRotation,
+  pendingPlacement,
+  setPendingPlacement,
+  getPlacementRef,
+  setPerspFreeMode,
   moveMode,
   isDragging,
   setIsDragging,
@@ -393,10 +402,16 @@ export function CanvasContent({
     ]
   );
 
-  // Regels staan ín de geschaalde PoemGroup; schermpixels moeten dus terug naar
-  // lokale eenheden, anders blijft een regel achter bij je vinger.
-  const getContentScale = useCallback(
-    () => (viewportRef.current?.scale.x || 1) * (groupRef.current?.scale.x || 1),
+  // Regels staan ín de geschaalde (en soms gedraaide) PoemGroup; schermpixels
+  // moeten dus terug naar lokale eenheden, anders loopt een regel weg van je muis.
+  const toContentDelta = useCallback(
+    (dx, dy) => {
+      const group = groupRef.current;
+      const scale = (viewportRef.current?.scale.x || 1) * (group?.scale.x || 1);
+      const cos = Math.cos(group?.rotation || 0) / scale;
+      const sin = Math.sin(group?.rotation || 0) / scale;
+      return { x: dx * cos + dy * sin, y: dy * cos - dx * sin };
+    },
     [viewportRef]
   );
 
@@ -425,7 +440,7 @@ export function CanvasContent({
              We hebben initialPixiPositions nodig. 
              Echter, 'dragStartLineOffsets' bevat nu OOK initialPixiX/Y (zie handlePointerDown aanpassing)
           */
-          const scale = getContentScale();
+          const delta = toContentDelta(dx, dy);
           dragStartLineOffsets.current.forEach((startData, lineIndex) => {
             const childIndex =
               lineIndex === -2 ? 0 : lineIndex === -1 ? 1 : lineIndex + 2;
@@ -445,8 +460,8 @@ export function CanvasContent({
               // Update Pixi position directly: Initial Pixi Pos + Delta
               // Gebruik startData.initialPixiX als source of truth
               if (startData.initialPixiX !== undefined) {
-                child.x = startData.initialPixiX + dx / scale;
-                child.y = startData.initialPixiY + dy / scale;
+                child.x = startData.initialPixiX + delta.x;
+                child.y = startData.initialPixiY + delta.y;
               }
             }
           });
@@ -454,7 +469,7 @@ export function CanvasContent({
         }
       }
     },
-    [updateCursorForMode, getContentScale] // setLineOverrides REMOVED
+    [updateCursorForMode, toContentDelta] // setLineOverrides REMOVED
   );
 
   const handlePointerUp = useCallback(
@@ -483,13 +498,13 @@ export function CanvasContent({
             const dx = event.data.global.x - dragStartPos.current.x;
             const dy = event.data.global.y - dragStartPos.current.y;
 
-            const scale = getContentScale();
+            const delta = toContentDelta(dx, dy);
             const newOverrides = { ...lineOverridesRef.current };
             dragStartLineOffsets.current.forEach((startData, lineIndex) => {
               newOverrides[lineIndex] = {
                 ...newOverrides[lineIndex],
-                xOffset: startData.x + dx / scale,
-                yOffset: startData.y + dy / scale,
+                xOffset: startData.x + delta.x,
+                yOffset: startData.y + delta.y,
               };
             });
             setLineOverrides(newOverrides);
@@ -509,7 +524,7 @@ export function CanvasContent({
       contentRef,
       setPoemOffset,
       setLineOverrides,
-      getContentScale,
+      toContentDelta,
     ]
   );
 
@@ -682,6 +697,62 @@ export function CanvasContent({
     lineOverrides,
   ]);
 
+  // De foto laadt los van het canvas; pas daarna is bekend waar hij staat
+  const [photoBounds, setPhotoBounds] = useState(null);
+  const measurePhoto = useCallback(() => {
+    const photoSprite = backgroundImageRef?.current?.getBoundsInParent?.();
+    if (photoSprite) {
+      const { x, y, width: w, height: h } = photoSprite;
+      setPhotoBounds({ x, y, width: w, height: h });
+    }
+  }, [backgroundImageRef]);
+  const [loadedPhoto, setLoadedPhoto] = useState(null);
+  const handleTextureLoaded = useCallback(
+    (dimensions) => {
+      setLoadedPhoto(dimensions);
+      onTextureLoaded?.(dimensions);
+    },
+    [onTextureLoaded]
+  );
+  useEffect(() => {
+    if (!loadedPhoto) return;
+    const frameId = requestAnimationFrame(measurePhoto);
+    return () => cancelAnimationFrame(frameId);
+  }, [loadedPhoto, width, height, measurePhoto]);
+
+  const perspectivePadding = (textPadding || 20) + 40;
+  usePhotoPlacement({
+    placement: pendingPlacement,
+    onSettled: () => setPendingPlacement(null),
+    getPlacementRef,
+    photo: photoBounds,
+    bounds: backgroundBounds,
+    perspectivePadding,
+    basePosition: textPosition,
+    baseScale: textPosition.scaleFactor,
+    // Lato zit in de eigen stylesheet en krijgt daarom nooit een status
+    isFontReady: fontFamily === "Lato" || ["loaded", "error"].includes(fontStatus[fontFamily]),
+    transform: useMemo(
+      () => ({
+        offset: poemOffset,
+        scale: poemScale,
+        rotation: poemRotation,
+        freeMode: perspFreeMode,
+        corners: perspCorners,
+        hasSkew: skewX !== 0 || skewY !== 0,
+        hasPerspectiveSliders: !perspFreeMode && (perspX !== 0 || perspY !== 0),
+      }),
+      [poemOffset, poemScale, poemRotation, perspFreeMode, perspCorners, skewX, skewY, perspX, perspY]
+    ),
+    onApply: ({ offset, scale, rotation, corners }) => {
+      setPoemOffset(offset);
+      setPoemScale(scale);
+      setPoemRotation(rotation);
+      setPerspFreeMode(Boolean(corners));
+      if (corners) onPerspCornersChange(corners);
+    },
+  });
+
   // Create DropShadow filter for the PoemGroup
   const groupFilters = useMemo(() => {
     // Only apply if textMaterial is active (meaning we have a "stone slab")
@@ -742,7 +813,7 @@ export function CanvasContent({
         imageQualityMode={imageQualityMode}
         canvasWidth={width}
         canvasHeight={height}
-        onTextureLoaded={onTextureLoaded} // <-- Pass callback
+        onTextureLoaded={handleTextureLoaded}
       />
 
       <pixiContainer
@@ -750,7 +821,8 @@ export function CanvasContent({
         label="PoemGroup"
         x={textPosition.containerX + poemOffset.x}
         y={textPosition.containerY + poemOffset.y}
-        scale={{ x: textPosition.scaleFactor, y: textPosition.scaleFactor }}
+        scale={textPosition.scaleFactor * poemScale}
+        rotation={poemRotation}
         skew={containerSkew}
         eventMode={moveMode === "poem" ? "dynamic" : "passive"}
         interactive={moveMode === "poem"}
@@ -764,9 +836,9 @@ export function CanvasContent({
           freeMode={perspFreeMode}
           corners={perspCorners}
           onCornersChange={onPerspCornersChange}
-          handleScale={1 / textPosition.scaleFactor}
+          handleScale={1 / (textPosition.scaleFactor * poemScale)}
           bounds={backgroundBounds}
-          padding={(textPadding || 20) + 40}
+          padding={perspectivePadding}
         >
         {/* Node 4: TextBackground (Sibling of Content) */}
         {textMaterial && (

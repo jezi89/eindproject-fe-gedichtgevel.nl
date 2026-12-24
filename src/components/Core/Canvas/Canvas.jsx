@@ -76,6 +76,18 @@ export default function Canvas({
                                          canvasState.setPoemOffset(
                                            savedCanvasState.poemOffset
                                          );
+                                       canvasState.setPoemScale(
+                                         savedCanvasState.poemScale ?? 1
+                                       );
+                                       canvasState.setPoemRotation(
+                                         savedCanvasState.poemRotation ?? 0
+                                       );
+                                       canvasState.setPaintStyle(
+                                         savedCanvasState.paintStyle ?? null
+                                       );
+                                       canvasState.setPendingPlacement(
+                                         savedCanvasState.placement ?? null
+                                       );
                                        if (savedCanvasState.fontSize)
                                          canvasState.setFontSize(
                                            savedCanvasState.fontSize
@@ -581,6 +593,8 @@ export default function Canvas({
                                    canvasState.setPerspX(0);
                                    canvasState.setPerspY(0);
                                    canvasState.setPerspFreeMode(false);
+                                   canvasState.setPoemScale(1);
+                                   canvasState.setPoemRotation(0);
                                    canvasState.setPerspCorners(
                                      DEFAULT_PERSPECTIVE_CORNERS
                                    );
@@ -979,6 +993,30 @@ export default function Canvas({
                                                }
                                                setPoemOffset={
                                                  canvasState.setPoemOffset
+                                               }
+                                               poemScale={
+                                                 canvasState.poemScale
+                                               }
+                                               setPoemScale={
+                                                 canvasState.setPoemScale
+                                               }
+                                               poemRotation={
+                                                 canvasState.poemRotation
+                                               }
+                                               setPoemRotation={
+                                                 canvasState.setPoemRotation
+                                               }
+                                               pendingPlacement={
+                                                 canvasState.pendingPlacement
+                                               }
+                                               setPendingPlacement={
+                                                 canvasState.setPendingPlacement
+                                               }
+                                               getPlacementRef={
+                                                 canvasState.getPlacementRef
+                                               }
+                                               setPerspFreeMode={
+                                                 canvasState.setPerspFreeMode
                                                }
                                                moveMode={canvasState.moveMode}
                                                isDragging={

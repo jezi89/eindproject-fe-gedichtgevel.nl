@@ -56,6 +56,8 @@ export const PERSISTED_KEYS = {
   OPTIMIZATION_ENABLED: "canvas_optimization_enabled",
   // Persistent keys for sticky state
   POEM_OFFSET: "canvas_poem_offset",
+  POEM_SCALE: "canvas_poem_scale",
+  POEM_ROTATION: "canvas_poem_rotation",
   FONT_SIZE: "canvas_font_size",
   FILL_COLOR: "canvas_fill_color",
   LETTER_SPACING: "canvas_letter_spacing",
