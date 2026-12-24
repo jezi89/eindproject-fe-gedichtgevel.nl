@@ -3,6 +3,7 @@ import {
     CanvasTextMetrics,
     Color,
     Container,
+    fontStringFromTextStyle,
     GlProgram,
     Matrix,
     Mesh,
@@ -141,7 +142,8 @@ function buildPoem(poem, fontFamily, layout, resolution) {
     const poemY = authorY + fontSize * 0.75 + 20;
     const container = new Container();
 
-    const add = (text, y, style) => {
+    const add = (role, text, y, style) => {
+        if (!text) return; // een gedicht zonder titel laat geen gat achter
         const node = new Text({
             text,
             style: {fontFamily, fill: '#ffffff', padding: 30, ...style},
@@ -149,12 +151,13 @@ function buildPoem(poem, fontFamily, layout, resolution) {
         });
         node.anchor.set(ANCHOR[textAlign] ?? 0.5, 0);
         node.y = y;
+        node.label = role;
         container.addChild(node);
     };
 
-    add(poem.title, 0, {fontSize: 48, fontWeight: 'bold'});
-    add(poem.author, authorY, {fontSize: 24, fontStyle: 'italic'});
-    poem.lines.forEach((line, index) => add(line, poemY + index * lineHeight, {
+    add('title', poem.title, 0, {fontSize: 48, fontWeight: 'bold'});
+    add('author', poem.author, authorY, {fontSize: 24, fontStyle: 'italic'});
+    poem.lines.forEach((line, index) => add('line', line, poemY + index * lineHeight, {
         fontSize, letterSpacing, fontWeight, fontStyle, lineHeight: fontSize + 12,
     }));
     return container;
@@ -168,6 +171,24 @@ function measure(container) {
         width: width + BOX_MARGIN * 2,
         height: height + BOX_MARGIN * 2,
     };
+}
+
+/** Plek van elke regel in de eenheden van het gedicht: wat een schilder nodig heeft. */
+function measureLines(container) {
+    const context = document.createElement('canvas').getContext('2d');
+    return container.children.map((node) => {
+        const {width, lineHeight, fontProperties} = CanvasTextMetrics.measureText(node.text, node.style);
+        context.font = fontStringFromTextStyle(node.style);
+        return {
+            role: node.label,
+            text: node.text,
+            left: node.x - node.anchor.x * width,
+            width,
+            capHeight: context.measureText('H').actualBoundingBoxAscent,
+            // Zelfde berekening als waarmee Pixi de tekst neerzet
+            baseline: node.y + Math.max(0, (lineHeight - fontProperties.fontSize) / 2) + fontProperties.ascent,
+        };
+    });
 }
 
 /**
@@ -219,6 +240,7 @@ export async function createWallPaintRenderer(canvas) {
     let softTexture = null;
     let textTexture = null;
     let photoSize = null;
+    let lines = [];
     let frame = 0;
     let destroyed = false;
 
@@ -256,6 +278,7 @@ export async function createWallPaintRenderer(canvas) {
             CanvasTextMetrics.clearMetrics();
             const draft = buildPoem(poem, fontFamily, layout, 1);
             const box = measure(draft);
+            lines = measureLines(draft);
             draft.destroy({children: true});
 
             const scale = Math.min(MAX_TEXT_SIZE / box.width, MAX_TEXT_SIZE / box.height, 4);
@@ -281,6 +304,9 @@ export async function createWallPaintRenderer(canvas) {
             requestDraw();
             return box;
         },
+
+        /** Regels van het laatst gezette gedicht, zie measureLines. */
+        getLines: () => lines,
 
         setCorners(corners) {
             const m = invert(squareToQuad(corners));

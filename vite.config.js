@@ -2,16 +2,19 @@ import {defineConfig} from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path';
 import svgr from 'vite-plugin-svgr';
+import {apiPlugin} from './tools/vite-api.js';
 
 // https://vite.dev/config/
 export default defineConfig({
     plugins: [
         react(),
         svgr(),
+        apiPlugin(),
     ],
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './src'),
+            '@shared': path.resolve(__dirname, './shared'),
             '@styles': path.resolve(__dirname, 'src/styles')
         }
     },

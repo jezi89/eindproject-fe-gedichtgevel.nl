@@ -7,9 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run",
+    "proefwinkel": "node tools/start-proefwinkel.js"
   },
   "dependencies": {
+    "@cantoo/fontkit": "^2.0.12",
+    "@cantoo/pdf-lib": "^2.11.1",
     "@pixi/react": "^8.0.3",
     "@supabase/supabase-js": "^2.58.0",
     "@tanstack/query-sync-storage-persister": "^5.90.2",
@@ -32,15 +36,16 @@
     "wavesurfer.js": "^7.10.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^9.36.0",
-
     "@vitejs/plugin-react": "^5.0.4",
     "globals": "^16.4.0",
     "postcss": "^8.5.6",
     "postcss-preset-env": "^10.4.0",
     "sass": "^1.97.2",
     "vite": "^7.1.7",
-    "vite-plugin-svgr": "^4.5.0"
+    "vite-plugin-svgr": "^4.5.0",
+    "vitest": "^5.1.2"
   },
   "optionalDependencies": {
     "@rollup/rollup-win32-x64-msvc": "^4.55.1"
