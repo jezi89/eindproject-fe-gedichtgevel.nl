@@ -10,6 +10,7 @@ import queryClient from './services/api/queryClient.js';
 import {GlobalErrorBoundary} from './components/ErrorBoundary/GlobalErrorBoundary.jsx';
 import {RouterErrorBoundary} from './components/ErrorBoundary/RouterErrorBoundary.jsx';
 import {ProtectedRoute} from './components/ProtectedRoute.jsx';
+import {rememberOwnBrowser, skipOwnVisits} from './utils/ownVisits.js';
 
 // Lazy load page components for code splitting
 const HomePage = lazy(() => import('./pages/Home/HomePage.jsx').then(m => ({ default: m.HomePage })));
@@ -95,6 +96,9 @@ import {ToastProvider} from './context/ui/ToastContext.jsx';
 
 // ... existing imports ...
 
+// Must run before Analytics mounts, so this first visit is not counted either
+rememberOwnBrowser();
+
 // Create the root element for React 19
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -111,6 +115,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       </PersistQueryClientProvider>
     </GlobalErrorBoundary>
 
-    <Analytics />
+    <Analytics beforeSend={skipOwnVisits} />
   </React.StrictMode>
 );
