@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router';
 import {createPreviewPdf, downloadBlob} from '@/services/proposal/previewService.js';
 import {placeOrder} from '@/services/proposal/orderService.js';
@@ -19,7 +19,9 @@ export function DetailsStep({proposal, validated, isDemoWall, exportImage, onGoT
     const {errors} = validated;
     const [busy, setBusy] = useState(null); // 'preview' | 'order'
     const [message, setMessage] = useState(null);
-    const [showsMissing, setShowsMissing] = useState(false);
+    const [missingCheck, setMissingCheck] = useState(0); // telt pogingen met een onvolledig voorstel
+    const showsMissing = missingCheck > 0;
+    const formRef = useRef(null);
     const [acceptsTerms, setAcceptsTerms] = useState(false);
     const [acceptsDelivery, setAcceptsDelivery] = useState(false);
 
@@ -31,10 +33,14 @@ export function DetailsStep({proposal, validated, isDemoWall, exportImage, onGoT
     const otherSteps = Object.entries(errors).filter(([key]) => STEP_OF_ERROR[key]);
     const isComplete = !Object.keys(errors).length;
 
+    useEffect(() => {
+        if (missingCheck) formRef.current.querySelector('[data-missing]')?.scrollIntoView({block: 'center'});
+    }, [missingCheck]);
+
     const run = async (kind, action) => {
         setMessage(null);
         if (!isComplete) {
-            setShowsMissing(true);
+            setMissingCheck((count) => count + 1);
             return;
         }
         setBusy(kind);
@@ -68,10 +74,12 @@ export function DetailsStep({proposal, validated, isDemoWall, exportImage, onGoT
         });
     };
 
-    const errorText = (key) => showsMissing && errors[key] && <span className={styles.fieldError}>{errors[key]}</span>;
+    const errorText = (key) => showsMissing && errors[key] && (
+        <span className={styles.fieldError} role="alert" data-missing>{errors[key]}</span>
+    );
 
     return (
-        <form className={styles.fields} onSubmit={handleOrder} noValidate>
+        <form ref={formRef} className={styles.fields} onSubmit={handleOrder} noValidate>
             <label>
                 Adres van de muur
                 <input {...field('place', {maxLength: LIMITS.address, autoComplete: 'street-address'})}/>
@@ -92,7 +100,7 @@ export function DetailsStep({proposal, validated, isDemoWall, exportImage, onGoT
             </label>
 
             {otherSteps.length > 0 && (
-                <ul className={styles.missing}>
+                <ul className={styles.missing} data-missing>
                     {otherSteps.map(([key, text]) => (
                         <li key={key}>
                             <button type="button" className={editor.link} onClick={() => onGoTo(STEP_OF_ERROR[key])}>{text}</button>
@@ -138,9 +146,6 @@ export function DetailsStep({proposal, validated, isDemoWall, exportImage, onGoT
                             {busy === 'order' ? 'Bestelling plaatsen...' : `Bestellen en betalen, ${price}`}
                         </button>
                     </>
-                )}
-                {showsMissing && !isComplete && (
-                    <p className={editor.error} role="alert">Vul eerst aan wat hierboven nog mist.</p>
                 )}
                 {message && <p className={editor.error} role="alert">{message}</p>}
             </section>

@@ -1,4 +1,4 @@
-import {useDeferredValue, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useDeferredValue, useEffect, useMemo, useRef, useState} from 'react';
 import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import {useMobileDesign} from '@/hooks/canvas/useMobileDesign.js';
 import {usePoemGestures} from '@/hooks/canvas/usePoemGestures.js';
@@ -53,9 +53,16 @@ export function ProposalMaker({onExit, onOpenSiteMenu}) {
     const design = useMobileDesign({poem: wallPoem, savedState: null, hostRef, availableFonts: PROPOSAL_FONTS});
     const {renderer, status, photo, photoInfo, box, corners, setCorners, update} = design;
 
+    // Zolang niemand het gedicht heeft verplaatst, mag het vanzelf meeschalen
+    const isPlacedByHand = useRef(false);
+    const placeCorners = useCallback((next) => {
+        isPlacedByHand.current = true;
+        setCorners(next);
+    }, [setCorners]);
+
     const frame = useMemo(() => fitInside(photoInfo, space), [photoInfo, space]);
     const gestures = usePoemGestures({
-        corners, frame, onChange: setCorners,
+        corners, frame, onChange: placeCorners,
         enabled: status === 'ready' && stepId !== 'measure' && !isPlacingCorners,
     });
 
@@ -72,14 +79,17 @@ export function ProposalMaker({onExit, onOpenSiteMenu}) {
         if (renderer && frame.width) renderer.resize(frame.width, frame.height);
     }, [renderer, frame]);
 
-    // Een ander gedicht heeft een andere vorm en begint daarom weer in het midden
-    const poemId = poem.id;
-    const previousPoemId = useRef(poemId);
+    // Een ander gedicht heeft een andere vorm en begint daarom weer in het midden.
+    // Een verbeterde typefout laat een zelfgekozen plek met rust.
+    const previousPoem = useRef(poem);
     useEffect(() => {
-        if (previousPoemId.current === poemId) return;
-        previousPoemId.current = poemId;
+        const previous = previousPoem.current;
+        if (previous === poem) return;
+        previousPoem.current = poem;
+        if (previous.id === poem.id && isPlacedByHand.current) return;
+        isPlacedByHand.current = false;
         update({placement: null});
-    }, [poemId, update]);
+    }, [poem, update]);
 
     const measurements = useMemo(() => {
         if (!renderer || !box || !corners || !photoInfo) return null;
@@ -114,6 +124,7 @@ export function ProposalMaker({onExit, onOpenSiteMenu}) {
     };
 
     const handlePhoto = (next) => {
+        isPlacedByHand.current = false;
         design.setPhoto(next);
         resetReference();
     };
@@ -141,7 +152,7 @@ export function ProposalMaker({onExit, onOpenSiteMenu}) {
                 >
                     <div ref={hostRef}/>
                     {isPlacingCorners && corners && (
-                        <CornerHandles corners={corners} frame={frame} onChange={setCorners}/>
+                        <CornerHandles corners={corners} frame={frame} onChange={placeCorners}/>
                     )}
                     {stepId === 'measure' && (
                         <ReferenceLine

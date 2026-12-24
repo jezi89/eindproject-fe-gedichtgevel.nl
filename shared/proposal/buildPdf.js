@@ -373,23 +373,33 @@ function drawChecklist(sheet, {proposal}) {
     });
 }
 
+/** Is dit een JPEG die in het pdf past? Zo weten we het voordat iemand betaalt. */
+export async function isUsableImage(bytes) {
+    try {
+        const {width, height} = await (await PDFDocument.create()).embedJpg(bytes);
+        return Math.min(width, height) >= 100;
+    } catch {
+        return false;
+    }
+}
+
 const SECTIONS = [
     drawCover, drawPoem, drawMeasurements,
     drawPainterSheet, drawNeighbourLetter, drawSignatures, drawOwnerPermission, drawChecklist,
 ];
 const PREVIEW_SECTIONS = 3;
 
-function drawFooters(doc, fonts, {preview, reference}) {
+function drawFooters(doc, fonts, {watermark, reference}) {
     const pages = doc.getPages();
     pages.forEach((page, index) => {
-        const left = preview ? 'Voorbeeld van gedichtgevel.nl' : `Gemaakt met gedichtgevel.nl${reference ? `, bestelling ${reference}` : ''}`;
+        const left = watermark ? 'Voorbeeld van gedichtgevel.nl' : `Gemaakt met gedichtgevel.nl${reference ? `, bestelling ${reference}` : ''}`;
         page.drawText(left, {x: MARGIN, y: 34, size: 8.5, font: fonts.regular, color: SOFT});
         const number = `${index + 1} van ${pages.length}`;
         page.drawText(number, {
             x: PAGE.width - MARGIN - fonts.regular.widthOfTextAtSize(number, 8.5),
             y: 34, size: 8.5, font: fonts.regular, color: SOFT,
         });
-        if (!preview) return;
+        if (!watermark) return;
         const size = 92;
         const angle = Math.PI / 4;
         const width = fonts.bold.widthOfTextAtSize('VOORBEELD', size);
@@ -408,11 +418,12 @@ function drawFooters(doc, fonts, {preview, reference}) {
  * @param {Uint8Array} options.image - JPEG van de muur met het gedicht
  * @param {{regular, bold, italic}} options.fonts - bytes van de lettertypen
  * @param {boolean} [options.preview] - alleen de eerste onderdelen, met watermerk
+ * @param {boolean} [options.watermark] - watermerk op alle pagina's
  * @param {string} [options.reference] - bestelnummer voor onderaan de pagina
  * @param {Date|string} [options.date]
  * @returns {Promise<Uint8Array>}
  */
-export async function buildProposalPdf({proposal, image, fonts: fontBytes, preview = false, reference, date = new Date()}) {
+export async function buildProposalPdf({proposal, image, fonts: fontBytes, preview = false, watermark = preview, reference, date = new Date()}) {
     const doc = await PDFDocument.create();
     doc.registerFontkit(fontkit);
     const names = ['regular', 'bold', 'italic'];
@@ -428,6 +439,6 @@ export async function buildProposalPdf({proposal, image, fonts: fontBytes, previ
 
     SECTIONS.slice(0, preview ? PREVIEW_SECTIONS : undefined)
         .forEach((draw) => draw(new Sheet(doc, fonts), context));
-    drawFooters(doc, fonts, {preview, reference});
+    drawFooters(doc, fonts, {watermark, reference});
     return doc.save();
 }

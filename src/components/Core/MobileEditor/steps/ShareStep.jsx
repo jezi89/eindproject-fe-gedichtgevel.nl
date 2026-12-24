@@ -4,6 +4,8 @@ import {useCanvasStorage} from '@/hooks/canvas/useCanvasStorage.js';
 import {useAuth} from '@/hooks/auth/useAuth.js';
 import {uploadPrivatePhoto} from '@/services/supabase/storageService.js';
 import {dataUrlToBlob} from '@/utils/canvas/ownPhoto.js';
+import {CanvasDataService} from '@/services/canvas/canvasDataService.js';
+import {clearProposalDraft} from '@/services/proposal/proposalDraftService.js';
 import styles from '../MobileEditor.module.scss';
 
 const toFileName = (title) => {
@@ -81,6 +83,12 @@ export function ShareStep({design, poem, designId, savesCopy}) {
         }
     };
 
+    // Muur en stijl gaan mee via het concept van de editor, het gedicht hier
+    const takeToProposal = () => {
+        clearProposalDraft();
+        CanvasDataService.storePoemForCanvas(poem);
+    };
+
     return (
         <>
             <div className={styles.actions}>
@@ -116,6 +124,11 @@ export function ShareStep({design, poem, designId, savesCopy}) {
                     <Link to="/login">Log in</Link> om dit ontwerp te bewaren en op je computer af te maken.
                 </p>
             )}
+
+            <p className={styles.hint}>
+                Wil je dit echt op een muur?{' '}
+                <Link to="/muurvoorstel/maken" onClick={takeToProposal}>Maak er een muurvoorstel van</Link>.
+            </p>
 
             {message && (
                 <p className={message.type === 'error' ? styles.error : styles.hint} role="status">{message.text}</p>

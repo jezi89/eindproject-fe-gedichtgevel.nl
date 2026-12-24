@@ -30,13 +30,13 @@ const createInput = (changes = {}) => {
     };
 };
 
-async function placeOrder(input = createInput()) {
+async function placeOrder(input = createInput(), image = photo) {
     const response = await post(orderApi, 'order', input);
     expect(response.status).toBe(201);
     const {token, upload} = await response.json();
     const browser = createClient(env.VITE_SUPABASE_URL, 'sb_publishable_test', {auth: {persistSession: false}});
     const {error} = await browser.storage.from('proposals')
-        .uploadToSignedUrl(upload.path, upload.token, new Blob([photo], {type: 'image/jpeg'}));
+        .uploadToSignedUrl(upload.path, upload.token, new Blob([image], {type: 'image/jpeg'}));
     expect(error).toBeNull();
     return token;
 }
@@ -108,6 +108,11 @@ describe('bestellen', () => {
     it('start geen betaling zonder foto', async () => {
         const {token} = await (await post(orderApi, 'order', createInput())).json();
         expect((await startPayment(token)).status).toBe(409);
+    });
+
+    it('start geen betaling met een kapotte foto', async () => {
+        const broken = Buffer.concat([photo.subarray(0, 40), Buffer.from([0xff, 0xd9])]);
+        expect((await startPayment(await placeOrder(createInput(), broken))).status).toBe(409);
     });
 
     it('remt wie blijft bestellen zonder te betalen', async () => {

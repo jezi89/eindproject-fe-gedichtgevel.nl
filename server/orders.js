@@ -1,5 +1,6 @@
 import {randomBytes} from 'node:crypto';
 import {createClient} from '@supabase/supabase-js';
+import {isUsableImage} from '../shared/proposal/buildPdf.js';
 import {getProduct, TERMS_VERSION} from '../shared/proposal/products.js';
 import {cleanEmail, validateProposal} from '../shared/proposal/schema.js';
 import {ApiError, getConfig} from './config.js';
@@ -34,8 +35,13 @@ export function createOrderService(config = getConfig()) {
         const order = TOKEN.test(token ?? '')
             ? unwrap(await orders().select('*').eq('access_token', token).maybeSingle())
             : null;
-        if (!order) throw new ApiError(404, 'Deze bestelling bestaat niet. Controleer de link uit je mail.');
+        if (!order) throw new ApiError(404, 'Deze bestelling bestaat niet. Controleer of de link compleet is.');
         return order;
+    }
+
+    async function getImage(order) {
+        const {data} = await files().download(imagePath(order));
+        return data ? new Uint8Array(await data.arrayBuffer()) : null;
     }
 
     const getPayments = async (order) => unwrap(
@@ -89,8 +95,10 @@ export function createOrderService(config = getConfig()) {
         const order = await refresh(await getOrder(token), origin);
         if (order.status !== 'open') throw new ApiError(409, 'Deze bestelling is al betaald.');
 
-        const [image] = unwrap(await files().list(order.id, {limit: 1}));
-        if (!image) throw new ApiError(409, 'De foto is niet aangekomen. Plaats de bestelling opnieuw.');
+        const image = await getImage(order);
+        if (!image || !await isUsableImage(image)) {
+            throw new ApiError(409, 'De foto is niet goed aangekomen. Plaats de bestelling opnieuw.');
+        }
 
         const [latest] = await getPayments(order);
         const running = latest?.status === 'open' ? await mollie.getPayment(latest.id) : null;
@@ -180,7 +188,8 @@ export function createOrderService(config = getConfig()) {
     async function getDelivery(token) {
         const order = await getOrder(token);
         if (order.status !== 'paid') throw new ApiError(402, 'Dit voorstel is nog niet betaald.');
-        const image = unwrap(await files().download(imagePath(order)));
+        const image = await getImage(order);
+        if (!image) throw new Error(`Beeld ontbreekt bij betaalde bestelling ${order.number}`);
         if (!order.delivered_at) {
             const delivered = unwrap(await orders()
                 .update({delivered_at: new Date().toISOString()})
@@ -188,7 +197,7 @@ export function createOrderService(config = getConfig()) {
                 .select('id').maybeSingle());
             if (!delivered) throw new ApiError(409, 'Deze bestelling is net herroepen.');
         }
-        return {order, image: new Uint8Array(await image.arrayBuffer())};
+        return {order, image};
     }
 
     /** Herroepen: eerst vastleggen, dan pas geld terug, zodat downloaden niet meer kan. */

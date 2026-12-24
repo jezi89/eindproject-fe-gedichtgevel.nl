@@ -19,7 +19,7 @@ export function getConfig(env = process.env) {
         throw new ApiError(503, 'Bestellen staat nog uit. Het gratis voorbeeld kun je wel downloaden.');
     }
     // Bewust hard: deze versie kan geen echt geld aannemen. Haal dit pas weg als
-    // de punten in docs/muurvoorstel.md onder "Voor je live gaat" zijn geregeld.
+    // de punten in server/README.md onder "Voor je live gaat" zijn geregeld.
     if (!mollieKey.startsWith('test_')) {
         throw new ApiError(503, 'Bestellen staat uit: deze versie werkt alleen met een testsleutel van Mollie.');
     }

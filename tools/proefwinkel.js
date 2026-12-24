@@ -133,10 +133,6 @@ export async function createBackend({siteUrl} = {}) {
             return {status: 200, json: {Key: target}};
         }
         if (!isServer) return {status: 403, json: {message: 'Geen toegang'}};
-        if (path.startsWith('list/')) {
-            const prefix = `${path.slice('list/'.length)}/${JSON.parse(body).prefix}/`;
-            return {status: 200, json: [...files.keys()].filter((key) => key.startsWith(prefix)).map((key) => ({name: key.slice(prefix.length)}))};
-        }
         if (request.method === 'DELETE') {
             JSON.parse(body).prefixes.forEach((name) => files.delete(`${path}/${name}`));
             return {status: 200, json: []};

@@ -21,6 +21,7 @@ $line: rgba($neutral-cream, 0.28);
 
   &:hover {
     border-color: $neutral-cream;
+    color:        $neutral-cream;
   }
 
   &:focus-visible {
@@ -34,9 +35,14 @@ $line: rgba($neutral-cream, 0.28);
   }
 }
 
-.primaryButton {
+.primaryButton,
+.primaryButton:hover {
   border-color: $primary-cognac;
   background:   $primary-cognac;
+}
+
+.primaryButton:hover {
+  border-color: $accent-golden-highlight;
 }
 
 // Bestelpagina
@@ -112,4 +118,251 @@ $line: rgba($neutral-cream, 0.28);
   display:   flex;
   flex-wrap: wrap;
   gap:       10px;
+}
+
+// Verkooppagina
+.page {
+  font-family: $font-family-body;
+  font-size:   1.0625rem;
+  line-height: 1.6;
+  color:       $neutral-cream;
+
+  h1,
+  h2 {
+    margin:      0;
+    font-family: $font-family-title;
+    text-wrap:   balance;
+  }
+
+  h1 {
+    font-size:   clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+    line-height: 1.08;
+    color:       $primary-lighter;
+  }
+
+  h2 {
+    font-size:   clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+    line-height: 1.2;
+    color:       $accent-gold;
+  }
+
+  p {
+    max-width: 36rem;
+    margin:    $spacing-m 0 0;
+  }
+}
+
+.hero {
+  display:       grid;
+  gap:           $spacing-xl;
+  padding-top:   $spacing-xl;
+
+  @media (min-width: 960px) {
+    grid-template-columns: minmax(24rem, 5fr) 7fr;
+    align-items:           center;
+    padding-block:         $spacing-xxl;
+  }
+}
+
+.intro {
+  padding: 0 $spacing-m;
+
+  @media (min-width: 960px) {
+    padding: 0 0 0 max(#{$spacing-xl}, calc((100vw - 76rem) / 2));
+  }
+}
+
+.actions {
+  display:   flex;
+  flex-wrap: wrap;
+  gap:       12px;
+}
+
+.page .actions {
+  margin-top: $spacing-l;
+}
+
+.note {
+  font-size: 0.9375rem;
+  opacity:   0.85;
+}
+
+.wall {
+  position: relative;
+  margin:   0;
+
+  img {
+    display: block;
+    width:   100%;
+    height:  auto;
+  }
+}
+
+// Maatlijnen: plek en lengte komen uit het voorbeeld zelf, zie voorbeeld.pdf
+.widthLine,
+.heightLine {
+  position:   absolute;
+  display:    grid;
+  place-items: center;
+  color:      $primary-dark;
+  filter:     drop-shadow(0 0 2px rgba(0, 0, 0, 0.7));
+
+  b {
+    padding:     2px 9px;
+    background:  $neutral-cream;
+    font-size:   clamp(0.8125rem, 0.7rem + 0.5vw, 1.0625rem);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+}
+
+.widthLine {
+  top:        78%;
+  left:       15.86%;
+  width:      60.29%;
+  height:     16px;
+  border:     solid $neutral-cream;
+  border-width: 0 2px;
+  background: linear-gradient($neutral-cream, $neutral-cream) center / 100% 2px no-repeat;
+}
+
+.heightLine {
+  top:        18.54%;
+  left:       81%;
+  width:      16px;
+  height:     52.93%;
+  border:     solid $neutral-cream;
+  border-width: 2px 0;
+  background: linear-gradient($neutral-cream, $neutral-cream) center / 2px 100% no-repeat;
+}
+
+.section {
+  box-sizing: border-box;
+  max-width:  80rem;
+  margin:     0 auto;
+  padding:    $spacing-xxl $spacing-m;
+
+  @media (min-width: 960px) {
+    padding: $spacing-xxxl $spacing-xl;
+  }
+}
+
+.split {
+  display: grid;
+  gap:     $spacing-xxxl $spacing-xxl;
+
+  @media (min-width: 960px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.readers {
+  display:    grid;
+  gap:        0 $spacing-xxl;
+  margin:     $spacing-l 0 0;
+
+  @media (min-width: 720px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  div {
+    padding:    $spacing-m 0;
+    border-top: 1px solid $line;
+  }
+
+  dt {
+    font-size:   1.1875rem;
+    font-weight: $font-weight-bold;
+  }
+
+  dd {
+    margin: 2px 0 0;
+  }
+}
+
+.pages {
+  display:         flex;
+  gap:             $spacing-m;
+  margin:          $spacing-xl (-$spacing-m) 0;
+  padding:         0 $spacing-m $spacing-s;
+  overflow-x:      auto;
+  list-style:      none;
+  scroll-snap-type: x proximity;
+
+  li {
+    flex:              0 0 min(62vw, 16rem);
+    scroll-snap-align: center;
+  }
+
+  img {
+    display: block;
+    width:   100%;
+    height:  auto;
+  }
+
+  @media (min-width: 960px) {
+    margin-inline: 0;
+    padding:       0;
+    overflow:      visible;
+
+    li {
+      flex: 1;
+    }
+  }
+}
+
+.stepList {
+  max-width:     38rem;
+  margin:        $spacing-l 0 0;
+  padding:       0;
+  list-style:    none;
+  counter-reset: step;
+
+  li {
+    display:           flex;
+    gap:               $spacing-m;
+    align-items:       baseline;
+    padding:           12px 0;
+    border-top:        1px solid $line;
+    counter-increment: step;
+
+    &::before {
+      content:     counter(step);
+      flex:        0 0 1.5rem;
+      font-family: $font-family-title;
+      font-size:   1.5rem;
+      line-height: 1;
+      color:       $primary-lighter;
+    }
+  }
+}
+
+.price a:not([class]) {
+  color:                 inherit;
+  text-decoration:       underline;
+  text-underline-offset: 3px;
+}
+
+.question {
+  max-width:  44rem;
+  border-top: 1px solid $line;
+
+  summary {
+    padding:     $spacing-m 0;
+    font-size:   1.125rem;
+    line-height: 1.4;
+    cursor:      pointer;
+
+    &:focus-visible {
+      outline: 2px solid $accent-gold;
+    }
+  }
+
+  p {
+    margin: 0 0 $spacing-m;
+  }
+}
+
+.section h2 + .question {
+  margin-top: $spacing-l;
 }

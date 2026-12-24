@@ -9,6 +9,14 @@ export function loadProposalDraft() {
     }
 }
 
+export function clearProposalDraft() {
+    try {
+        sessionStorage.removeItem(KEY);
+    } catch {
+        // Geblokkeerde opslag bewaart ook niets
+    }
+}
+
 export function saveProposalDraft(draft) {
     try {
         sessionStorage.setItem(KEY, JSON.stringify(draft));
