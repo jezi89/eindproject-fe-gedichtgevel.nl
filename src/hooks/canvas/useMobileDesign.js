@@ -65,6 +65,7 @@ export function useMobileDesign({poem, savedState, hostRef}) {
     loadFontRef.current = loadFont;
 
     const {photo, font, layout, placement, paint} = design;
+    const photoUrl = getPhotoUrl(photo);
     const color = design.color ?? (photoInfo?.luminance > 0.55 ? DARK : LIGHT);
 
     const update = useCallback((changes) => setDesign((prev) => ({...prev, ...changes})), []);
@@ -103,7 +104,7 @@ export function useMobileDesign({poem, savedState, hostRef}) {
         if (!renderer) return;
         let cancelled = false;
         setStatus('loading');
-        renderer.setPhoto(getPhotoUrl(photo))
+        renderer.setPhoto(photoUrl)
             .then((info) => {
                 if (cancelled || !info) return;
                 setPhotoInfo(info);
@@ -115,7 +116,7 @@ export function useMobileDesign({poem, savedState, hostRef}) {
         return () => {
             cancelled = true;
         };
-    }, [renderer, photo]);
+    }, [renderer, photoUrl]);
 
     useEffect(() => {
         if (!renderer) return;

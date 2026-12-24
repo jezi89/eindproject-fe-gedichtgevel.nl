@@ -1,7 +1,8 @@
 import {useEffect, useMemo, useState} from 'react';
 import {Link} from 'react-router';
 import {useCanvasStorage} from '@/hooks/canvas/useCanvasStorage.js';
-import {uploadCanvasImage} from '@/services/supabase/storageService.js';
+import {useAuth} from '@/hooks/auth/useAuth.js';
+import {uploadPrivatePhoto} from '@/services/supabase/storageService.js';
 import {dataUrlToBlob} from '@/utils/canvas/ownPhoto.js';
 import styles from '../MobileEditor.module.scss';
 
@@ -10,17 +11,10 @@ const toFileName = (title) => {
     return `${slug || 'gedicht'}-gedichtgevel.jpg`;
 };
 
-/** Een eigen foto staat nog alleen op de telefoon; zet hem online voor hij in een ontwerp kan. */
-async function publishOwnPhoto(photo) {
-    const blob = await dataUrlToBlob(photo.url);
-    const {publicUrl, error} = await uploadCanvasImage(blob, `muur-${crypto.randomUUID()}.jpg`);
-    if (error) throw error;
-    return {...photo, url: publicUrl, thumbnail: publicUrl};
-}
-
 export function ShareStep({design, poem, designId, savesCopy}) {
     const {renderer, photo, getCanvasState, update} = design;
     const {save, isAuthenticated} = useCanvasStorage();
+    const {user} = useAuth();
     const [image, setImage] = useState(null);
     const [savedId, setSavedId] = useState(designId);
     const [message, setMessage] = useState(null); // {type: 'done' | 'error', text}
@@ -42,7 +36,7 @@ export function ShareStep({design, poem, designId, savesCopy}) {
     }, [renderer, poem.title]);
 
     const canShare = useMemo(() => Boolean(image && navigator.canShare?.({files: [image]})), [image]);
-    const isOwnPhoto = photo.url.startsWith('data:');
+    const isOwnPhoto = photo.source === 'own';
 
     const handleShare = async () => {
         try {
@@ -68,8 +62,13 @@ export function ShareStep({design, poem, designId, savesCopy}) {
         setIsSaving(true);
         setMessage(null);
         try {
-            const background = isOwnPhoto ? await publishOwnPhoto(photo) : photo;
-            if (isOwnPhoto) update({photo: background});
+            let background = photo;
+            if (isOwnPhoto && !photo.storagePath) {
+                // Staat nog alleen op de telefoon
+                const storagePath = await uploadPrivatePhoto(await dataUrlToBlob(photo.url), user.id);
+                background = {...photo, storagePath};
+                update({photo: background});
+            }
             const result = await save(poem, getCanvasState(background), poem.title, savedId);
             if (!result.success) throw new Error(result.error);
             setSavedId(result.data.id);
@@ -105,8 +104,8 @@ export function ShareStep({design, poem, designId, savesCopy}) {
                     <button type="button" className={styles.wideButton} onClick={handleSave} disabled={isSaving}>
                         {isSaving ? 'Bewaren...' : savedId ? 'Wijzigingen bewaren' : 'Bewaar in je Collectiegevel'}
                     </button>
-                    {!message && isOwnPhoto && (
-                        <p className={styles.hint}>Als je bewaart, komt je foto openbaar online te staan.</p>
+                    {!message && isOwnPhoto && !photo.storagePath && (
+                        <p className={styles.hint}>Je foto wordt privé bewaard, alleen jij kunt erbij.</p>
                     )}
                     {!message && savesCopy && !savedId && (
                         <p className={styles.hint}>Dit ontwerp is op een computer gemaakt. We bewaren een kopie.</p>
