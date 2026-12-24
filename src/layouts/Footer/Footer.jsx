@@ -37,6 +37,11 @@ export function Footer() {
                     Collectiegevel
                   </a>
                 </li>
+                <li>
+                  <a href="/muurvoorstel" className={styles.footerLink}>
+                    Muurvoorstel
+                  </a>
+                </li>
               </ul>
             </div>
 

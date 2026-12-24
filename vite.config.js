@@ -18,6 +18,8 @@ export default defineConfig({
             '@styles': path.resolve(__dirname, 'src/styles')
         }
     },
+    // Pas nodig bij het voorbeeld-pdf; vooraf klaarzetten scheelt een herlading
+    optimizeDeps: {include: ['@cantoo/pdf-lib', '@cantoo/fontkit']},
     // Exclude LEGACY directory from build
     build: {
         rollupOptions: {

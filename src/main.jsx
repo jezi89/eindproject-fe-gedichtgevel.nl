@@ -10,6 +10,7 @@ import queryClient from './services/api/queryClient.js';
 import {GlobalErrorBoundary} from './components/ErrorBoundary/GlobalErrorBoundary.jsx';
 import {RouterErrorBoundary} from './components/ErrorBoundary/RouterErrorBoundary.jsx';
 import {ProtectedRoute} from './components/ProtectedRoute.jsx';
+import {hideOrderCode} from './utils/analytics.js';
 
 // Lazy load page components for code splitting
 const HomePage = lazy(() => import('./pages/Home/HomePage.jsx').then(m => ({ default: m.HomePage })));
@@ -25,6 +26,9 @@ const AuthCallback = lazy(() => import('./pages/Auth/LoginAndSignup/AuthCallBack
 const ContactPage = lazy(() => import('./pages/Contact/ContactPage.jsx').then(m => ({ default: m.ContactPage })));
 const FAQPage = lazy(() => import('./pages/FAQ/FAQPage.jsx').then(m => ({ default: m.FAQPage })));
 const TermsPage = lazy(() => import('./pages/Terms/TermsPage.jsx').then(m => ({ default: m.TermsPage })));
+const ProposalPage = lazy(() => import('./pages/Proposal/ProposalPage.jsx').then(m => ({ default: m.ProposalPage })));
+const ProposalMakerPage = lazy(() => import('./pages/Proposal/ProposalMakerPage.jsx').then(m => ({ default: m.ProposalMakerPage })));
+const OrderPage = lazy(() => import('./pages/Proposal/OrderPage.jsx').then(m => ({ default: m.OrderPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFound/NotFoundPage.jsx').then(m => ({ default: m.NotFoundPage })));
 
 // Loading fallback component
@@ -65,6 +69,9 @@ const router = createBrowserRouter([
             {path: "overmij", element: <Suspense fallback={<PageLoader/>}><AboutPage/></Suspense>},
             {path: "contact", element: <Suspense fallback={<PageLoader/>}><ContactPage/></Suspense>},
             {path: "hoedan", element: <Suspense fallback={<PageLoader/>}><FAQPage/></Suspense>},
+            {path: "muurvoorstel", element: <Suspense fallback={<PageLoader/>}><ProposalPage/></Suspense>},
+            {path: "muurvoorstel/maken", element: <Suspense fallback={<PageLoader/>}><ProposalMakerPage/></Suspense>},
+            {path: "bestelling/:token", element: <Suspense fallback={<PageLoader/>}><OrderPage/></Suspense>},
             {path: "voorwaarden", element: <Suspense fallback={<PageLoader/>}><TermsPage/></Suspense>},
 
             // Auth routes
@@ -111,6 +118,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       </PersistQueryClientProvider>
     </GlobalErrorBoundary>
 
-    <Analytics />
+    <Analytics beforeSend={hideOrderCode} />
   </React.StrictMode>
 );

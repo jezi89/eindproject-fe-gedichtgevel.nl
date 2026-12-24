@@ -1,0 +1,75 @@
+/**
+ * Gedichten die je zonder toestemming op een muur mag zetten: de dichter is
+ * langer dan zeventig jaar dood. Teksten vergeleken met de DBNL (`source`).
+ */
+export const FREE_POEMS = [
+    {
+        id: 'gezelle-blomme',
+        title: '',
+        author: 'Guido Gezelle',
+        lines: [
+            'Mij spreekt de blomme een tale,',
+            'mij is het kruid beleefd,',
+            'mij groet het altemale,',
+            'dat God geschapen heeft!',
+        ],
+        source: 'https://dbnl.org/tekst/geze002fbau01_01/geze002fbau01_01_0460.php',
+    },
+    {
+        id: 'luyken-droom',
+        title: '',
+        author: 'Jan Luyken',
+        lines: [
+            'Droom is \u2019t leven, anders niet;',
+            '\u2019t Glijdt voorbij gelijk een vliet',
+            'Die langs steile boorden schiet',
+            'Zonder ooit te keren.',
+        ],
+        source: 'https://www.dbnl.org/tekst/duin004goud01_01/duin004goud01_01_0226.php',
+    },
+    {
+        id: 'ostaijen-melopee',
+        title: 'Melopee',
+        author: 'Paul van Ostaijen',
+        lines: [
+            'Onder de maan schuift de lange rivier',
+            'Over de lange rivier schuift moede de maan',
+            'Onder de maan op de lange rivier schuift de kano naar zee',
+            '',
+            'Langs het hoogriet',
+            'langs de laagwei',
+            'schuift de kano naar zee',
+            'schuift met de schuivende maan de kano naar zee',
+            'Zo zijn ze gezellen naar zee de kano de maan en de man',
+            'Waarom schuiven de maan en de man getweeën gedwee naar de zee',
+        ],
+        source: 'https://dbnl.org/tekst/_sep001199601_01/_sep001199601_01_0018.php',
+    },
+    {
+        id: 'gorter-zie-je',
+        title: '',
+        author: 'Herman Gorter',
+        lines: [
+            'Zie je ik hou van je,',
+            'ik vin je zoo lief en zoo licht \u2013',
+            'je oogen zijn zoo vol licht,',
+            'ik hou van je, ik hou van je.',
+            '',
+            'En je neus en je mond en je haar',
+            'en je oogen en je hals waar',
+            'je kraagje zit en je oor',
+            'met je haar er voor.',
+            '',
+            'Zie je ik wou graag zijn',
+            'jou, maar het kan niet zijn,',
+            'het licht is om je, je bent',
+            'nu toch wat je eenmaal bent.',
+            '',
+            'O ja, ik hou van je,',
+            'ik hou zoo vrees\u2019lijk van je,',
+            'ik wou het heelemaal zeggen \u2013',
+            'Maar ik kan het toch niet zeggen.',
+        ],
+        source: 'https://www.dbnl.org/tekst/gort004jcli02_01/gort004jcli02_01_0064.php',
+    },
+];

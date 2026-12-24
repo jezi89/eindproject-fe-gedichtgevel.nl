@@ -3,6 +3,8 @@ import {useFontManager} from '@/hooks/canvas/useFontManager.js';
 import {COLORS, PAINTS} from '@/data/canvas/mobileEditorOptions.js';
 import styles from '../MobileEditor.module.scss';
 
+const HAS_MOUSE = window.matchMedia?.('(pointer: fine)').matches;
+
 export function PoemStep({design, isPlacingCorners, onTogglePlacingCorners, onChooseOtherPoem}) {
     const {font, fonts, color, paint, isFlat, resetCorners, update} = design;
     const {loadFont} = useFontManager();
@@ -31,7 +33,9 @@ export function PoemStep({design, isPlacingCorners, onTogglePlacingCorners, onCh
 
     return (
         <>
-            <p className={styles.hint}>Sleep, of schaal en draai met twee vingers.</p>
+            <p className={styles.hint}>
+                {HAS_MOUSE ? 'Sleep het gedicht. Scroll om het groter of kleiner te maken.' : 'Sleep, of schaal en draai met twee vingers.'}
+            </p>
 
             <div className={styles.fonts} role="group" aria-label="Lettertype">
                 {fonts.map((name) => (
@@ -80,9 +84,11 @@ export function PoemStep({design, isPlacingCorners, onTogglePlacingCorners, onCh
                 <button type="button" className={styles.link} onClick={() => onTogglePlacingCorners(true)}>
                     Hoeken op de muur leggen
                 </button>
-                <button type="button" className={styles.link} onClick={onChooseOtherPoem}>
-                    Ander gedicht
-                </button>
+                {onChooseOtherPoem && (
+                    <button type="button" className={styles.link} onClick={onChooseOtherPoem}>
+                        Ander gedicht
+                    </button>
+                )}
             </div>
         </>
     );

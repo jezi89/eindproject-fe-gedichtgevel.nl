@@ -20,10 +20,10 @@ function getPhotoUrl(photo) {
 }
 
 /** Beginstand: een geopend ontwerp gaat voor een concept, anders een standaardmuur. */
-function getInitialDesign(poem, saved) {
+function getInitialDesign(poem, saved, fonts) {
     const empty = {
         photo: WALLS[0],
-        font: SITE_FONT,
+        font: fonts[0],
         color: null,
         paint: 'vers',
         layout: BASE_LAYOUT,
@@ -46,15 +46,21 @@ function getInitialDesign(poem, saved) {
     if (!draft?.photo) return empty;
     // Bij een ander gedicht blijven muur en stijl staan, de plek begint opnieuw
     const isSamePoem = draft.poemKey === getPoemKey(poem);
-    return {...empty, ...draft.design, photo: draft.photo, placement: isSamePoem ? draft.design.placement : null};
+    return {
+        ...empty,
+        ...draft.design,
+        font: fonts.includes(draft.design.font) ? draft.design.font : fonts[0],
+        photo: draft.photo,
+        placement: isSamePoem ? draft.design.placement : null,
+    };
 }
 
 /**
  * Houdt het ontwerp van de mobiele editor bij en stuurt de renderer aan.
  * `placement` ({box, corners}) staat los van de schermmaat, zie photoPlacement.js.
  */
-export function useMobileDesign({poem, savedState, hostRef}) {
-    const [design, setDesign] = useState(() => getInitialDesign(poem, savedState));
+export function useMobileDesign({poem, savedState, hostRef, availableFonts = FONTS}) {
+    const [design, setDesign] = useState(() => getInitialDesign(poem, savedState, availableFonts));
     const [renderer, setRenderer] = useState(null);
     const [generation, setGeneration] = useState(0);
     const [photoInfo, setPhotoInfo] = useState(null);
@@ -184,9 +190,9 @@ export function useMobileDesign({poem, savedState, hostRef}) {
         || Boolean(toSimilarity(placement.box, toPixels(placement.corners, photoInfo)));
 
     return {
-        renderer, status, photoInfo, corners, color, font, paint, photo, isFlat,
+        renderer, status, photoInfo, box, corners, color, font, paint, photo, isFlat,
         setCorners, setPhoto, resetCorners, update,
-        fonts: FONTS.includes(font) ? FONTS : [font, ...FONTS],
+        fonts: availableFonts.includes(font) ? availableFonts : [font, ...availableFonts],
 
         /** Vorm die canvasStateSerializer en de desktop-editor verwachten. */
         getCanvasState: (backgroundImage) => ({

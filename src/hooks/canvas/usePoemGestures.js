@@ -3,6 +3,7 @@ import {centerOf, scaleAroundCenter, toFractions, toPixels, transformByFingers} 
 
 const MIN_SIZE = 40; // kleiner dan dit is met een vinger niet meer te pakken
 const KEY_STEP = 8;
+const WHEEL_SPEED = 0.0012;
 
 const clampToFrame = (corners, frame) => {
     const center = centerOf(corners);
@@ -18,6 +19,7 @@ const hasUsableSize = (corners, frame) => {
 
 /**
  * Eén vinger verplaatst het gedicht, twee vingers schalen en draaien het.
+ * Met een muis schaalt het scrollwiel.
  * Rekent in schermpixels van het canvas (`frame`), bewaart in fracties van de foto.
  */
 export function usePoemGestures({corners, frame, onChange, enabled}) {
@@ -80,5 +82,12 @@ export function usePoemGestures({corners, frame, onChange, enabled}) {
         if (hasUsableSize(next, frame)) onChange(toFractions(clampToFrame(next, frame), frame));
     }, [enabled, frame, onChange]);
 
-    return {onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onKeyDown};
+    const onWheel = useCallback((event) => {
+        if (!enabled || !latest.current) return;
+        const current = toPixels(latest.current, frame);
+        const next = scaleAroundCenter(current, Math.exp(-event.deltaY * WHEEL_SPEED));
+        if (hasUsableSize(next, frame)) onChange(toFractions(clampToFrame(next, frame), frame));
+    }, [enabled, frame, onChange]);
+
+    return {onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onKeyDown, onWheel};
 }

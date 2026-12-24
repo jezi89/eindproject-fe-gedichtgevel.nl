@@ -2,6 +2,7 @@ import '@/index.scss';
 import { Outlet, useLocation } from "react-router"; // Import Outlet
 import {NavBar} from "@/layouts/NavBar/NavBar.jsx";
 import {useWindowSize} from "@/hooks/useWindowSize.js";
+import {isFullScreenRoute} from "@/utils/routes.js";
 import {useEffect, useState} from "react";
 // import StatusBanner from "@/layouts/StatusBanner/StatusBanner.jsx";
 // import styles from "@/styles/pageStylesTemp.module.css";
@@ -12,7 +13,7 @@ export default function App() {
     const {height: windowHeight} = useWindowSize();
     const [navbarOverlayOpen, setNavbarOverlayOpen] = useState(false);
     const isHomePage = location.pathname === "/"
-    const isDesignPage = location.pathname.startsWith("/designgevel")
+    const isDesignPage = isFullScreenRoute(location.pathname)
 
     // Close navbar overlay when route changes
     useEffect(() => {

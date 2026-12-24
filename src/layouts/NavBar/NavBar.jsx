@@ -14,6 +14,7 @@ import {MainNavLink} from "./MainNavLink.jsx";
 import {ActionButton} from "@/components/ui/button/ActionButton.jsx";
 import styles from "./NavBar.module.scss"
 import {useAuth} from "@/hooks/auth/useAuth.js";
+import {isFullScreenRoute} from "@/utils/routes.js";
 import LogoIcon from "@/assets/logo.svg?react";
 
 /**
@@ -30,7 +31,7 @@ export function NavBar({isOverlayOpen, onOverlayClose}) {
 
     // Route detection
     const location = useLocation();
-    const isDesignPage = location.pathname.startsWith("/designgevel");
+    const isDesignPage = isFullScreenRoute(location.pathname);
     const isHome = location.pathname === '/';
 
     const navigate = useNavigate();
@@ -144,7 +145,7 @@ export function NavBar({isOverlayOpen, onOverlayClose}) {
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   aria-expanded={isDropdownOpen}
                   aria-controls="meer-dropdown-menu"
-                  data-active={["/hoedan", "/voorwaarden", "/contact"].includes(
+                  data-active={["/muurvoorstel", "/hoedan", "/voorwaarden", "/contact"].includes(
                     location.pathname
                   )}
                 >
@@ -159,6 +160,13 @@ export function NavBar({isOverlayOpen, onOverlayClose}) {
                     isDropdownOpen ? styles.open : ""
                   }`}
                 >
+                  <Link
+                    to="/muurvoorstel"
+                    onClick={() => setIsDropdownOpen(false)}
+                    data-active={location.pathname === "/muurvoorstel"}
+                  >
+                    Muurvoorstel
+                  </Link>
                   <Link
                     to="/hoedan"
                     onClick={() => setIsDropdownOpen(false)}
@@ -235,6 +243,11 @@ export function NavBar({isOverlayOpen, onOverlayClose}) {
                 </MainNavLink>
               </li>
             )}
+            <li className={styles.navLink}>
+              <Link to="/muurvoorstel" onClick={toggleMenu}>
+                Muurvoorstel
+              </Link>
+            </li>
             <li className={styles.navLink}>
               <Link to="/hoedan" onClick={toggleMenu}>
                 Hoe dan?
