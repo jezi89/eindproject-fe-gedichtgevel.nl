@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {
-    boxCorners, createProjector, getDefaultCorners, invert, isConvex, project,
+    boxCorners, createProjector, createUnprojector, getDefaultCorners, invert, isConvex, project, reframe, refit,
     squareToQuad, toPixels, toSimilarity, transformByFingers,
 } from '../canvas/photoPlacement.js';
 
@@ -51,5 +51,26 @@ describe('photoPlacement', () => {
     it('weigert een vierhoek die naar binnen klapt', () => {
         expect(isConvex(slanted)).toBe(true);
         expect(isConvex([slanted[0], slanted[1], {x: 60, y: 60}, slanted[3]])).toBe(false);
+    });
+});
+
+describe('andere tekst op dezelfde muur', () => {
+    const photo = {width: 1000, height: 1000};
+    const fractions = slanted.map((p) => ({x: p.x / 250, y: p.y / 250}));
+
+    it('verspringt niet als alleen het tekstvak verandert', () => {
+        const next = reframe({box, corners: fractions}, {x: 0, y: 0, width: 50, height: 50});
+        expectPoint(next.corners[0], createProjector(box, fractions)({x: 0, y: 0}));
+        const point = {x: 30, y: 10};
+        expectPoint(createUnprojector(box, fractions)(createProjector(box, fractions)(point)), point);
+    });
+
+    it('past een kort fragment groter in, binnen de foto en in hetzelfde perspectief', () => {
+        const next = refit({box, corners: fractions}, {x: -150, y: 0, width: 300, height: 40}, photo);
+        next.corners.forEach((p) => {
+            expect(p.x).toBeGreaterThan(0.07);
+            expect(p.x).toBeLessThan(0.93);
+        });
+        expect(toSimilarity(next.box, toPixels(next.corners, photo))).toBeNull();
     });
 });

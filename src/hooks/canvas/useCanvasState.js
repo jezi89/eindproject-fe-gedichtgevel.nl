@@ -57,6 +57,8 @@ export function useCanvasState() {
   const [pendingPlacement, setPendingPlacement] = useState(null);
   const getPlacementRef = useRef(null);
   const [paintStyle, setPaintStyle] = useState(null);
+  // Gekozen regels uit de mobiele editor, null = het hele gedicht
+  const [poemSelection, setPoemSelection] = useState(null);
 
   // moveMode should always start as "edit" - do NOT persist to avoid mode confusion
   const [moveMode, setMoveMode] = useState("edit");
@@ -361,6 +363,8 @@ export function useCanvasState() {
     getPlacementRef,
     paintStyle,
     setPaintStyle,
+    poemSelection,
+    setPoemSelection,
     moveMode,
     setMoveMode,
     userHasAdjusted,

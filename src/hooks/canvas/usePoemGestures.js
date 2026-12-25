@@ -1,8 +1,9 @@
-import {useCallback, useRef} from 'react';
+import {useCallback, useRef, useState} from 'react';
 import {centerOf, scaleAroundCenter, toFractions, toPixels, transformByFingers} from '@/utils/canvas/photoPlacement.js';
 
 const MIN_SIZE = 40; // kleiner dan dit is met een vinger niet meer te pakken
 const KEY_STEP = 8;
+const BLOCK_SLOP = 18; // zoveel pixels naast een blok telt nog als raak
 
 const clampToFrame = (corners, frame) => {
     const center = centerOf(corners);
@@ -17,12 +18,15 @@ const hasUsableSize = (corners, frame) => {
 };
 
 /**
- * Eén vinger verplaatst het gedicht, twee vingers schalen en draaien het.
+ * Eén vinger verplaatst het gedicht, of een los blok als je dat vastpakt.
+ * Twee vingers schalen en draaien het geheel.
  * Rekent in schermpixels van het canvas (`frame`), bewaart in fracties van de foto.
  */
-export function usePoemGestures({corners, frame, onChange, enabled}) {
+export function usePoemGestures({corners, frame, onChange, enabled, findBlock, moveBlock}) {
     const pointers = useRef(new Map());
     const start = useRef(null);
+    const [activeBlock, setActiveBlock] = useState(-1);
+    const grabbed = useRef(null); // {index, point} van het vastgepakte blok
     const latest = useRef(corners);
     latest.current = corners;
 
@@ -43,13 +47,28 @@ export function usePoemGestures({corners, frame, onChange, enabled}) {
     const onPointerDown = (event) => {
         if (!enabled || !latest.current) return;
         event.currentTarget.setPointerCapture(event.pointerId);
-        pointers.current.set(event.pointerId, positionOf(event));
+        const point = positionOf(event);
+        pointers.current.set(event.pointerId, point);
+        const [photoPoint] = toFractions([point], frame);
+        const width = Math.hypot(
+            (latest.current[1].x - latest.current[0].x) * frame.width,
+            (latest.current[1].y - latest.current[0].y) * frame.height
+        );
+        const index = pointers.current.size === 1 ? findBlock(photoPoint, BLOCK_SLOP / width) : -1;
+        grabbed.current = index === -1 ? null : {index, point: photoPoint};
+        setActiveBlock(index);
         restart();
     };
 
     const onPointerMove = (event) => {
         if (!pointers.current.has(event.pointerId) || !start.current) return;
         pointers.current.set(event.pointerId, positionOf(event));
+        if (grabbed.current) {
+            const [point] = toFractions([positionOf(event)], frame);
+            moveBlock(grabbed.current.index, grabbed.current.point, point);
+            grabbed.current.point = point;
+            return;
+        }
         const fingers = [...pointers.current.values()].slice(0, 2);
         const moved = transformByFingers(start.current.corners, start.current.fingers, fingers);
         if (!hasUsableSize(moved, frame)) return;
@@ -60,6 +79,8 @@ export function usePoemGestures({corners, frame, onChange, enabled}) {
 
     const onPointerUp = (event) => {
         if (!pointers.current.delete(event.pointerId)) return;
+        grabbed.current = null;
+        setActiveBlock(-1);
         if (pointers.current.size) restart();
         else start.current = null;
     };
@@ -80,5 +101,8 @@ export function usePoemGestures({corners, frame, onChange, enabled}) {
         if (hasUsableSize(next, frame)) onChange(toFractions(clampToFrame(next, frame), frame));
     }, [enabled, frame, onChange]);
 
-    return {onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onKeyDown};
+    return {
+        activeBlock,
+        handlers: {onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onKeyDown},
+    };
 }

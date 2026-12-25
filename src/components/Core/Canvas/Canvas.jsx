@@ -22,6 +22,7 @@ import styles from "./CanvasLayout.module.scss";
 import {debugManager} from "../../../debug/DebugManager.js";
 import {useResponsiveTextPosition} from "../../../hooks/canvas/useResponsiveTextPosition";
 import {clearAllPersistedState} from "../../../hooks/canvas/usePersistedState";
+import { getVisiblePoem } from "../../../utils/canvas/poemSelection.js";
 import { getRenderResolution } from "../../../utils/viewport.js";
 import { QualityStatusOverlay } from "./components/QualityStatusOverlay.jsx";
 
@@ -41,7 +42,7 @@ export default function Canvas({
                                  const navigate = useNavigate();
 
                                  // Use provided poem data or fallback
-                                 const currentPoem = poemData || {
+                                 const fullPoem = poemData || {
                                    title: "Geen gedicht geselecteerd",
                                    author: "Onbekende auteur",
                                    lines: [
@@ -50,6 +51,12 @@ export default function Canvas({
                                  };
 
                                  const canvasState = useCanvasState();
+                                 // Op het canvas staan alleen de gekozen regels; bewaren gaat over het hele gedicht
+                                 const currentPoem = useMemo(
+                                   () => getVisiblePoem(fullPoem, canvasState.poemSelection),
+                                   // eslint-disable-next-line react-hooks/exhaustive-deps
+                                   [poemData, canvasState.poemSelection]
+                                 );
 
                                  // Use responsive canvas hook - MUST be called early to be available for handlers
                                  const layout = useResponsiveCanvas();
@@ -81,6 +88,9 @@ export default function Canvas({
                                        );
                                        canvasState.setPoemRotation(
                                          savedCanvasState.poemRotation ?? 0
+                                       );
+                                       canvasState.setPoemSelection(
+                                         savedCanvasState.poemSelection ?? null
                                        );
                                        canvasState.setPaintStyle(
                                          savedCanvasState.paintStyle ?? null
@@ -1092,7 +1102,7 @@ export default function Canvas({
                                            onToggleNavbarOverlay={
                                              onToggleNavbarOverlay
                                            }
-                                           poemData={currentPoem}
+                                           poemData={fullPoem}
                                            canvasState={canvasState}
                                            currentDesignId={currentDesignId}
                                            onExportAsPNG={exportAsPNG}

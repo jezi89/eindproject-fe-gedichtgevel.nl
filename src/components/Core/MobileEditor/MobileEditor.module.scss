@@ -137,6 +137,28 @@
   }
 }
 
+.blockOutlines {
+  position:       absolute;
+  inset:          0;
+  overflow:       visible;
+  pointer-events: none;
+
+  polygon {
+    fill:             none;
+    stroke:           $neutral-white;
+    stroke-width:     1;
+    stroke-dasharray: 4 4;
+    opacity:          0.75;
+    filter:           drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+  }
+
+  [data-active] {
+    stroke-width:     2;
+    stroke-dasharray: none;
+    opacity:          1;
+  }
+}
+
 // Bediening
 .panel {
   display:        flex;
@@ -311,6 +333,138 @@
   text-underline-offset: 4px;
 }
 
+// Regels kiezen
+.hintRow {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             12px;
+}
+
+.smallButton {
+  flex:          none;
+  min-height:    44px;
+  padding:       0 12px;
+  border:        1px solid $secondary-carribean-current;
+  border-radius: 4px;
+  background:    none;
+  color:         $neutral-cream;
+}
+
+.picker {
+  display:        flex;
+  flex-direction: column;
+  gap:            10px;
+  height:         46dvh;
+}
+
+.parts {
+  display:         flex;
+  flex:            none;
+  gap:             4px;
+  margin:          0 -16px;
+  padding:         0 8px;
+  overflow-x:      auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.part {
+  flex:          none;
+  min-height:    44px;
+  padding:       0 8px;
+  border:        0;
+  border-bottom: 2px solid transparent;
+  background:    none;
+  color:         inherit;
+  white-space:   nowrap;
+
+  &[aria-pressed="true"] {
+    border-color: $primary-flame;
+  }
+}
+
+.lines {
+  flex:                1;
+  min-height:          0;
+  margin:              0 -16px;
+  padding:             0 16px;
+  overflow-y:          auto;
+  overscroll-behavior: contain;
+  border-block:        1px solid $secondary-muted;
+}
+
+.stanza {
+  display:     flex;
+  padding-top: 14px;
+}
+
+.stanzaLines {
+  flex:      1;
+  min-width: 0;
+}
+
+// De kantlijn: een streep langs de strofe, breed genoeg voor een duim
+.margin {
+  position:   relative;
+  flex:       none;
+  width:      44px;
+  margin:     0 0 0 -16px;
+  padding:    0;
+  border:     0;
+  background: none;
+
+  &::after {
+    content:    "";
+    position:   absolute;
+    inset:      6px 16px 6px 22px;
+    background: $secondary-carribean-current;
+  }
+
+  &[aria-pressed="true"]::after {
+    background: $primary-flame;
+  }
+}
+
+.editor .line {
+  display:     block;
+  width:       100%;
+  min-height:  44px;
+  padding:     6px 8px;
+  border:      0;
+  background:  none;
+  color:       $neutral-cream;
+  font-family: $font-family-title;
+  font-size:   1.0625rem;
+  line-height: 1.35;
+  text-align:  left;
+
+  // Niet gekozen: nog goed te lezen, maar duidelijk een stap terug
+  &[aria-pressed="false"] {
+    color: rgba($neutral-cream, 0.6);
+  }
+
+  &[aria-pressed="true"] {
+    background: rgba($secondary-carribean-current, 0.55);
+  }
+}
+
+.editor .titleLine,
+.editor .authorLine {
+  padding-left: 36px;
+}
+
+.editor .titleLine {
+  font-weight: $font-weight-bold;
+}
+
+.editor .authorLine {
+  font-style: italic;
+}
+
 // Stappen
 .steps {
   display:        flex;
@@ -338,6 +492,10 @@
   .panel {
     gap:           6px;
     padding-block: 8px;
+  }
+
+  .picker {
+    height: 54dvh;
   }
 }
 
