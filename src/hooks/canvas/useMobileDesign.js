@@ -172,9 +172,11 @@ export function useMobileDesign({poem, savedState, hostRef}) {
 
     /** Nieuwe muur, dus de oude plek zegt niets meer. */
     const setPhoto = useCallback((next) => {
+        // Dezelfde muur nog eens: er valt niets te laden, dus ook niets te wissen
+        if (getPhotoUrl(next) === photoUrl) return;
         setPhotoInfo(null);
         update({photo: next, placement: null});
-    }, [update]);
+    }, [update, photoUrl]);
 
     const resetCorners = useCallback(() => {
         if (box && photoInfo) setCorners(getDefaultCorners(box, photoInfo));
