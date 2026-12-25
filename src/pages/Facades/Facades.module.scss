@@ -1,0 +1,191 @@
+@use "@/styles/variables" as *;
+
+$line: rgba($neutral-cream, 0.28);
+
+.page {
+  font-family: $font-family-body;
+  font-size:   1.0625rem;
+  line-height: 1.6;
+  color:       $neutral-cream;
+
+  h1,
+  h2 {
+    margin:      0;
+    font-family: $font-family-title;
+    text-wrap:   balance;
+  }
+
+  h1 {
+    font-size:   clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+    line-height: 1.08;
+    color:       $primary-lighter;
+  }
+
+  h2 {
+    font-size:   clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    line-height: 1.15;
+    color:       $primary-lighter;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a:not([class]) {
+    color:                 inherit;
+    text-decoration:       underline;
+    text-underline-offset: 3px;
+
+    &:focus-visible {
+      outline: 2px solid $accent-gold;
+    }
+  }
+}
+
+.intro,
+.text,
+.closing {
+  box-sizing: border-box;
+  max-width:  76rem;
+  margin:     0 auto;
+  padding:    0 $spacing-m;
+
+  @media (min-width: 960px) {
+    padding-inline: $spacing-xl;
+  }
+}
+
+.intro {
+  padding-block: $spacing-xl;
+
+  @media (min-width: 960px) {
+    padding-block: $spacing-xxxl $spacing-xxl;
+  }
+
+  h1 {
+    max-width: 16ch;
+  }
+
+  p {
+    max-width:  38rem;
+    margin-top: $spacing-m;
+  }
+}
+
+.facade {
+  scroll-margin-top: 5rem;
+  padding-bottom:    $spacing-xxxl;
+
+  @media (min-width: 960px) {
+    padding-bottom: 8rem;
+  }
+}
+
+.figure {
+  max-width: 1400px;
+  margin:    0 auto;
+
+  img {
+    display: block;
+    width:   100%;
+    height:  auto;
+  }
+
+  figcaption {
+    padding:     $spacing-xs $spacing-m 0;
+    font-size:   0.875rem;
+    line-height: 1.45;
+    opacity:     0.85;
+
+    @media (min-width: 1400px) {
+      padding-inline: 0;
+    }
+  }
+}
+
+.text {
+  display:     grid;
+  gap:         $spacing-l $spacing-xxl;
+  padding-top: $spacing-xl;
+
+  @media (min-width: 960px) {
+    grid-template-columns: 1fr 1fr;
+    padding-top:           $spacing-xxl;
+  }
+}
+
+.when {
+  color:     $accent-gold;
+  font-size: 1.1875rem;
+}
+
+.address {
+  opacity: 0.85;
+}
+
+.lead blockquote {
+  margin: $spacing-l 0 0;
+
+  p {
+    font-family: $font-family-title;
+    font-size:   clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
+    line-height: 1.4;
+  }
+
+  span {
+    display: block;
+  }
+
+  footer {
+    margin-top: $spacing-s;
+    opacity:    0.85;
+  }
+}
+
+.story {
+  display: grid;
+  gap:     $spacing-m;
+
+  > p {
+    max-width: 38rem;
+  }
+
+  dl {
+    max-width:     38rem;
+    margin:        $spacing-xs 0 0;
+    border-bottom: 1px solid $line;
+  }
+
+  dl > div {
+    padding:    12px 0;
+    border-top: 1px solid $line;
+  }
+
+  dt {
+    font-weight: $font-weight-bold;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.story .sources {
+  font-size: 0.875rem;
+  opacity:   0.85;
+}
+
+.closing {
+  padding-bottom: $spacing-xxxl;
+
+  > p {
+    max-width:  38rem;
+    margin-top: $spacing-m;
+  }
+}
+
+.actions {
+  display:   flex;
+  flex-wrap: wrap;
+  gap:       12px;
+}

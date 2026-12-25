@@ -38,6 +38,11 @@ export function Footer() {
                   </a>
                 </li>
                 <li>
+                  <a href="/gevels" className={styles.footerLink}>
+                    Drie gevels
+                  </a>
+                </li>
+                <li>
                   <a href="/muurvoorstel" className={styles.footerLink}>
                     Muurvoorstel
                   </a>

@@ -1,5 +1,6 @@
 import {Link} from 'react-router';
 import {Footer} from '@/layouts/Footer/Footer.jsx';
+import {FACADES} from '@/data/facades/facades.js';
 import {CONTACT_EMAIL} from '@/data/proposal/options.js';
 import {formatEuro} from '@shared/proposal/format.js';
 import {PRODUCTS} from '@shared/proposal/products.js';
@@ -71,16 +72,26 @@ export function ProposalPage() {
                         <p className={styles.note}>Maken en proberen is gratis. Het complete voorstel kost {price}.</p>
                     </div>
                     <figure className={styles.wall}>
-                        <img
-                            src="/muurvoorstel/muur.webp"
-                            srcSet="/muurvoorstel/muur-klein.webp 800w, /muurvoorstel/muur.webp 1600w"
-                            sizes="(min-width: 960px) 60vw, 100vw"
-                            width="1600"
-                            height="1000"
-                            alt="Een gedicht van Guido Gezelle op een bakstenen muur, 251 cm breed en 138 cm hoog"
-                        />
-                        <span className={styles.widthLine} aria-hidden="true"><b>251 cm</b></span>
-                        <span className={styles.heightLine} aria-hidden="true"><b>138 cm</b></span>
+                        <div>
+                            <img
+                                src="/muurvoorstel/muur.webp"
+                                srcSet="/muurvoorstel/muur-klein.webp 800w, /muurvoorstel/muur.webp 1600w"
+                                sizes="(min-width: 960px) 60vw, 100vw"
+                                width="1600"
+                                height="1074"
+                                alt="Regels van Hendrik Tollens, geschilderd op de gevel van zijn eigen huis in Rijswijk, 95 cm breed en 200 cm hoog"
+                            />
+                            <span className={styles.widthLine} aria-hidden="true"><b>95 cm</b></span>
+                            <span className={styles.heightLine} aria-hidden="true"><b>200 cm</b></span>
+                        </div>
+                        <figcaption>
+                            Voorbeeld op het Tollenshuis in Rijswijk, de maten zijn geschat. Foto:{' '}
+                            <a href="https://commons.wikimedia.org/wiki/File:RM20048_Rijswijk_-_Herenstraat_67.jpg" target="_blank" rel="noreferrer">
+                                Michiel1972
+                            </a>,{' '}
+                            <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="license noreferrer">CC BY-SA 3.0</a>,
+                            bewerkt. Het voorbeeld heeft dezelfde licentie.
+                        </figcaption>
                     </figure>
                 </section>
 
@@ -98,6 +109,31 @@ export function ProposalPage() {
                         {PAGES.map(({file, alt}) => (
                             <li key={file}>
                                 <img src={`/muurvoorstel/pagina-${file}.webp`} alt={alt} width="560" height="792" loading="lazy"/>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                <section className={styles.section}>
+                    <h2>Het hoeft geen verf te zijn</h2>
+                    <p>
+                        Rozen, neon of letters die pas verschijnen als het regent. We schetsten drie gedichten op plekken waar ze
+                        horen. <Link to="/gevels">Bekijk de drie gevels</Link>.
+                    </p>
+                    <ul className={styles.facades}>
+                        {FACADES.map(({id, place, when, image}) => (
+                            <li key={id}>
+                                <Link to={`/gevels#${id}`}>
+                                    <img
+                                        src={`/gevels/${image.file}-klein.webp`}
+                                        alt=""
+                                        width={image.width}
+                                        height={image.height}
+                                        loading="lazy"
+                                    />
+                                    <span>{place}</span>
+                                    <small>{when}</small>
+                                </Link>
                             </li>
                         ))}
                     </ul>

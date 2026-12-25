@@ -26,6 +26,7 @@ const AuthCallback = lazy(() => import('./pages/Auth/LoginAndSignup/AuthCallBack
 const ContactPage = lazy(() => import('./pages/Contact/ContactPage.jsx').then(m => ({ default: m.ContactPage })));
 const FAQPage = lazy(() => import('./pages/FAQ/FAQPage.jsx').then(m => ({ default: m.FAQPage })));
 const TermsPage = lazy(() => import('./pages/Terms/TermsPage.jsx').then(m => ({ default: m.TermsPage })));
+const FacadesPage = lazy(() => import('./pages/Facades/FacadesPage.jsx').then(m => ({ default: m.FacadesPage })));
 const ProposalPage = lazy(() => import('./pages/Proposal/ProposalPage.jsx').then(m => ({ default: m.ProposalPage })));
 const ProposalMakerPage = lazy(() => import('./pages/Proposal/ProposalMakerPage.jsx').then(m => ({ default: m.ProposalMakerPage })));
 const OrderPage = lazy(() => import('./pages/Proposal/OrderPage.jsx').then(m => ({ default: m.OrderPage })));
@@ -69,6 +70,7 @@ const router = createBrowserRouter([
             {path: "overmij", element: <Suspense fallback={<PageLoader/>}><AboutPage/></Suspense>},
             {path: "contact", element: <Suspense fallback={<PageLoader/>}><ContactPage/></Suspense>},
             {path: "hoedan", element: <Suspense fallback={<PageLoader/>}><FAQPage/></Suspense>},
+            {path: "gevels", element: <Suspense fallback={<PageLoader/>}><FacadesPage/></Suspense>},
             {path: "muurvoorstel", element: <Suspense fallback={<PageLoader/>}><ProposalPage/></Suspense>},
             {path: "muurvoorstel/maken", element: <Suspense fallback={<PageLoader/>}><ProposalMakerPage/></Suspense>},
             {path: "bestelling/:token", element: <Suspense fallback={<PageLoader/>}><OrderPage/></Suspense>},

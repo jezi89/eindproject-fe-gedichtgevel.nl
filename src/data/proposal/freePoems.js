@@ -16,6 +16,13 @@ export const FREE_POEMS = [
         source: 'https://dbnl.org/tekst/geze002fbau01_01/geze002fbau01_01_0460.php',
     },
     {
+        id: 'tollens-meimaand',
+        title: '',
+        author: 'Hendrik Tollens',
+        lines: ['Maar de Meimaand bragt het leven', 'En zij trad het roosje dood!'],
+        source: 'https://dbnl.org/tekst/toll003geza03_01/toll003geza03_01_0035.php',
+    },
+    {
         id: 'luyken-droom',
         title: '',
         author: 'Jan Luyken',

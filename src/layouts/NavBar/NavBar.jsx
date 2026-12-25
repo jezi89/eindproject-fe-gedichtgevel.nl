@@ -145,7 +145,7 @@ export function NavBar({isOverlayOpen, onOverlayClose}) {
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   aria-expanded={isDropdownOpen}
                   aria-controls="meer-dropdown-menu"
-                  data-active={["/muurvoorstel", "/hoedan", "/voorwaarden", "/contact"].includes(
+                  data-active={["/gevels", "/muurvoorstel", "/hoedan", "/voorwaarden", "/contact"].includes(
                     location.pathname
                   )}
                 >
@@ -160,6 +160,13 @@ export function NavBar({isOverlayOpen, onOverlayClose}) {
                     isDropdownOpen ? styles.open : ""
                   }`}
                 >
+                  <Link
+                    to="/gevels"
+                    onClick={() => setIsDropdownOpen(false)}
+                    data-active={location.pathname === "/gevels"}
+                  >
+                    Drie gevels
+                  </Link>
                   <Link
                     to="/muurvoorstel"
                     onClick={() => setIsDropdownOpen(false)}
@@ -243,6 +250,11 @@ export function NavBar({isOverlayOpen, onOverlayClose}) {
                 </MainNavLink>
               </li>
             )}
+            <li className={styles.navLink}>
+              <Link to="/gevels" onClick={toggleMenu}>
+                Drie gevels
+              </Link>
+            </li>
             <li className={styles.navLink}>
               <Link to="/muurvoorstel" onClick={toggleMenu}>
                 Muurvoorstel
