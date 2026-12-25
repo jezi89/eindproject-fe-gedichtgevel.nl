@@ -48,7 +48,7 @@ export function LoginAndSignupPage() {
   }, [location, addToast]);
 
   return (
-    <>
+    <div className="page-auth">
       <h1>Log In of Registreer</h1>
       <div
         style={{
@@ -70,7 +70,7 @@ export function LoginAndSignupPage() {
           ? "Nog geen account? Klik op Registreren hierboven"
           : "Al een account? Klik op Inloggen hierboven"}
       </p>
-    </>
+    </div>
   );
 }
 

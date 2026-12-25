@@ -162,6 +162,7 @@
   }
 
 .searchButton {
+  text-transform: uppercase;
   font-family:   $font-family-button;
   font-size:     $font-size-l;
   font-weight:   $font-weight-extrabold;
@@ -329,3 +330,60 @@
 	font-size: $font-size-s;
 	}
   }
+
+// Telefoon: één zoekveld met de knop erin, in plaats van een kader in een kader
+@include mixins.media-down($screen-md) {
+  .searchBar {
+    flex-direction: row;
+    align-items:    stretch;
+    box-sizing:     border-box;
+    width:          100%;
+    padding:        0;
+    border:         2px solid $primary-cognac;
+    border-radius:  $border-radius-sm;
+    gap:            0;
+  }
+
+  .searchInputContainer { min-width: 0; }
+
+  .searchInput,
+  .searchInput:focus,
+  .searchInput:not(:placeholder-shown),
+  .searchInput::placeholder {
+    font-size:   1.0625rem;
+    font-weight: $font-weight-regular;
+    text-align:  left;
+  }
+
+  .searchInput {
+    line-height: 1.4;
+    min-height:  50px;
+    padding:     0.8rem 0.875rem;
+    border:      none;
+
+    &::placeholder {
+      opacity: 1;
+      color:   $neutral-mid;
+    }
+  }
+
+  .characterCount { display: none; }
+
+  .searchButtonContainer { margin: 0; }
+
+  .searchButton {
+    font-size:     1.0625rem;
+    text-transform: none;
+    width:         auto;
+    height:        100%;
+    padding:       0 1.125rem;
+    border:        none;
+    border-radius: 0;
+    box-shadow:    none;
+
+    &:hover:not(:disabled) {
+      transform:  none;
+      box-shadow: none;
+    }
+  }
+}

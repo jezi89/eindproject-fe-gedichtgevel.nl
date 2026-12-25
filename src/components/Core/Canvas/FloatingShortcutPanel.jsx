@@ -1,4 +1,5 @@
 // src/components/Core/Canvas/components/FloatingShortcutPanel.jsx
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React, {useEffect, useMemo, useState} from 'react';
 import {createPortal} from 'react-dom';
 import styles from './FloatingShortcutPanel.module.scss';
@@ -48,7 +49,7 @@ const shortcuts = [
     {
         id: 'space',
         keys: ['Space'],
-        description: 'Cycle modes: Edit → Line → Poem → Edit',
+        description: 'Cycle modes: Edit, Line, Poem',
         category: 'Main',
         modes: ['all'],
         priority: 80
@@ -228,9 +229,9 @@ export function FloatingShortcutPanel({
                 onClick={() => setIsExpanded(!isExpanded)}
                 title={isExpanded ? 'Hide shortcuts (Alt+?)' : 'Show keyboard shortcuts (Alt+?)'}
             >
-                <span className={styles.icon}>⌨️</span>
+                <span className={styles.icon}><Icon name="keyboard" /></span>
                 <span className={styles.arrow}>
-          {isExpanded ? (layoutPosition === 'swapped' ? '▶' : '◀') : (layoutPosition === 'swapped' ? '◀' : '▶')}
+          <Icon name="chevron" rotate={isExpanded === (layoutPosition === 'swapped') ? -90 : 90} />
         </span>
             </button>
         </div>
@@ -255,7 +256,7 @@ export function FloatingShortcutPanel({
             {/* Main Shortcuts (All Modes) */}
             <div className={styles.activeSection}>
                 <h5 className={styles.sectionTitle}>
-                    ⭐ Main Shortcuts (All modes)
+                    Main Shortcuts (All modes)
                 </h5>
                 {mainShortcuts.map((shortcut) => (
                     <div
@@ -281,7 +282,7 @@ export function FloatingShortcutPanel({
             {activeModeShortcuts.length > 0 && (
                 <div className={styles.activeSection} style={{marginTop: '12px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '12px'}}>
                     <h5 className={styles.sectionTitle}>
-                        🟢 Active ({moveMode} mode only)
+                        Active ({moveMode} mode only)
                     </h5>
                     {activeModeShortcuts.map((shortcut) => (
                         <div
@@ -310,9 +311,9 @@ export function FloatingShortcutPanel({
                     className={styles.collapsibleHeader}
                     onClick={() => setOtherShortcutsExpanded(!otherShortcutsExpanded)}
                 >
-                    <span>⚫ Other Shortcuts</span>
+                    <span>Other Shortcuts</span>
                     <span className={styles.expandIcon}>
-            {otherShortcutsExpanded ? '▼' : '▶'}
+            <Icon name="chevron" rotate={otherShortcutsExpanded ? 0 : -90} />
           </span>
                 </button>
 

@@ -1,11 +1,17 @@
 import { useParams, useNavigate, useOutletContext, useSearchParams } from "react-router";
-import { useEffect, useState } from "react";
-import Canvas from "../../components/Core/Canvas/Canvas.jsx";
+import { lazy, useEffect, useState } from "react";
 import { CanvasDataService } from "../../services/canvas/canvasDataService.js";
 import { poems, getPoemById } from "../../data/canvas/testdata.js";
 import { useCanvasStorage } from "../../hooks/canvas/useCanvasStorage.js";
 import { deserializeCanvasState } from "../../services/canvas/canvasStateSerializer.js";
+import { isMobileViewport } from "../../utils/viewport.js";
 import styles from './DesignPage.module.scss';
+
+// Apart geladen: een telefoon hoeft de desktop-editor niet op te halen
+const Canvas = lazy(() => import("../../components/Core/Canvas/Canvas.jsx"));
+const MobileEditor = lazy(() =>
+	import("../../components/Core/MobileEditor/MobileEditor.jsx").then((m) => ({ default: m.MobileEditor }))
+);
 
 export function DesignPage() {
 	const navigate = useNavigate();
@@ -19,6 +25,9 @@ export function DesignPage() {
 	const [dataSource, setDataSource] = useState(null); // Track where data came from
 	const [loadedDesignId, setLoadedDesignId] = useState(null);
 	const [savedCanvasState, setSavedCanvasState] = useState(null);
+	// Eén keer bepaald: een schermtoetsenbord of gekanteld toestel mag niet
+	// halverwege van editor wisselen, dan ben je je werk kwijt.
+	const [isMobile] = useState(() => isMobileViewport());
 	const { load } = useCanvasStorage();
 	// Keyboard shortcut to toggle navbar overlay
 	useEffect(() => {
@@ -161,7 +170,6 @@ export function DesignPage() {
   if (loading) {
     return (
       <div className={styles.stateContainer}>
-        <div className={styles.icon}>🎨</div>
         <h2>Canvas laden...</h2>
         <p className={styles.text}>Gedichtgegevens voorbereiden</p>
       </div>
@@ -172,7 +180,6 @@ export function DesignPage() {
   if (error) {
     return (
       <div className={styles.stateContainer}>
-        <div className={styles.icon}>❌</div>
         <h2>Er ging iets mis</h2>
         <p className={styles.text}>{error}</p>
         <button onClick={() => navigate("/")} className={styles.button}>
@@ -186,7 +193,6 @@ export function DesignPage() {
   if (!poemData) {
     return (
       <div className={styles.stateContainer}>
-        <div className={styles.icon}>📝</div>
         <h2>Geen gedichtgegevens beschikbaar</h2>
         <p className={styles.text}>
           Ga terug en selecteer een gedicht om te bewerken
@@ -202,19 +208,32 @@ export function DesignPage() {
   const getDataSourceMessage = () => {
     switch (dataSource) {
       case "saved-design":
-        return "✅ Opgeslagen ontwerp geladen";
+        return "Opgeslagen ontwerp geladen";
       case "navigation":
-        return "✅ Gedicht geladen uit zoekresultaten";
+        return "Gedicht geladen uit zoekresultaten";
       case "demo":
-        return "📝 Demo gedicht geladen";
+        return "Demo gedicht geladen";
       case "fallback":
-        return "🎨 Standaard demo gedicht geladen";
+        return "Standaard demo gedicht geladen";
       case "minimal":
-        return "⚠️ Minimale fallback data geladen";
+        return "Minimale fallback data geladen";
       default:
         return "";
     }
   };
+
+	if (isMobile) {
+		return (
+			<MobileEditor
+				key={loadedDesignId ?? poemData.id}
+				poemData={poemData}
+				savedCanvasState={savedCanvasState}
+				currentDesignId={loadedDesignId}
+				onBack={handleCanvasBack}
+				onOpenSiteMenu={toggleNavbarOverlay}
+			/>
+		);
+	}
 
 	return (
 		<Canvas

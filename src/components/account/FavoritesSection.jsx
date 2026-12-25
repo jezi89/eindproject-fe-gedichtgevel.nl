@@ -8,6 +8,7 @@
  * @module components/account/FavoritesSection
  */
 
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import {useState} from 'react';
 import {motion, AnimatePresence} from 'framer-motion';
 import {useNavigate} from 'react-router';
@@ -138,7 +139,7 @@ export function FavoritesSection() {
                 <div className={styles.errorMessage}>
                     <span>{error}</span>
                     <button onClick={clearError} className={styles.closeError}>
-                        ✕
+                        <Icon name="close" />
                     </button>
                 </div>
             )}
@@ -149,7 +150,6 @@ export function FavoritesSection() {
                     className={`${styles.tabButton} ${activeTab === 'poems' ? styles.active : ''}`}
                     onClick={() => setActiveTab('poems')}
                 >
-                    <span className={styles.tabIcon}>📖</span>
                     <span className={styles.tabLabel}>
                         Gedichten ({favoritePoems.length})
                     </span>
@@ -161,7 +161,6 @@ export function FavoritesSection() {
                         addToast('Deze functie komt beschikbaar in versie 2.0', 'info');
                     }}
                 >
-                    <span className={styles.tabIcon}>✍️</span>
                     <span className={styles.tabLabel}>
                         Dichters
                     </span>
@@ -181,9 +180,8 @@ export function FavoritesSection() {
                     >
                         {favoritePoems.length === 0 ? (
                             <div className={styles.emptyState}>
-                                <span className={styles.emptyIcon}>📚</span>
                                 <h3>Geen favoriete gedichten</h3>
-                                <p>Voeg gedichten toe aan je favorieten door op de ⭐ knop te klikken</p>
+                                <p>Voeg gedichten toe aan je favorieten door bij een gedicht op de ster te tikken</p>
                             </div>
                         ) : (
                             <div className={styles.tablesWrapper}>
@@ -225,7 +223,7 @@ export function FavoritesSection() {
                                                                     {locationText !== '-' ? (
                                                                         mapsUrl ? (
                                                                             <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={styles.mapLink}>
-                                                                                {locationText} 📍
+                                                                                {locationText}
                                                                             </a>
                                                                         ) : (
                                                                             <span>{locationText}</span>
@@ -238,9 +236,9 @@ export function FavoritesSection() {
                                                                 </td>
                                                                 <td className={styles.actionCell}>
                                                                     <div className={styles.actionButtons}>
-                                                                        <button onClick={() => handleNavigateToDesign(fav.poem)} title="Ontwerp gevel" className={styles.iconButton}>🎨</button>
-                                                                        <button onClick={() => handleNavigateToRecord(fav.poem)} title="Spreek in" className={styles.iconButton}>🎤</button>
-                                                                        <button onClick={() => handleRemovePoem(fav.item_id)} title="Verwijder" className={styles.removeButton}>🗑️</button>
+                                                                        <button onClick={() => handleNavigateToDesign(fav.poem)} title="Zet op een gevel" aria-label="Zet op een gevel" className={styles.iconButton}><Icon name="wall" /></button>
+                                                                        <button onClick={() => handleNavigateToRecord(fav.poem)} title="Spreek in" aria-label="Spreek in" className={styles.iconButton}><Icon name="mic" /></button>
+                                                                        <button onClick={() => handleRemovePoem(fav.item_id)} title="Verwijder" aria-label="Verwijder" className={styles.removeButton}><Icon name="trash" /></button>
                                                                     </div>
                                                                 </td>
                                                             </tr>
@@ -292,9 +290,9 @@ export function FavoritesSection() {
                                                             </td>
                                                             <td className={styles.actionCell}>
                                                                 <div className={styles.actionButtons}>
-                                                                    <button onClick={() => handleNavigateToDesign(fav.poem)} title="Ontwerp gevel" className={styles.iconButton}>🎨</button>
-                                                                    <button onClick={() => handleNavigateToRecord(fav.poem)} title="Spreek in" className={styles.iconButton}>🎤</button>
-                                                                    <button onClick={() => handleRemovePoem(fav.item_id)} title="Verwijder" className={styles.removeButton}>🗑️</button>
+                                                                    <button onClick={() => handleNavigateToDesign(fav.poem)} title="Zet op een gevel" aria-label="Zet op een gevel" className={styles.iconButton}><Icon name="wall" /></button>
+                                                                    <button onClick={() => handleNavigateToRecord(fav.poem)} title="Spreek in" aria-label="Spreek in" className={styles.iconButton}><Icon name="mic" /></button>
+                                                                    <button onClick={() => handleRemovePoem(fav.item_id)} title="Verwijder" aria-label="Verwijder" className={styles.removeButton}><Icon name="trash" /></button>
                                                                 </div>
                                                             </td>
                                                         </tr>
@@ -318,7 +316,6 @@ export function FavoritesSection() {
                     >
                         {favoriteAuthors.length === 0 ? (
                             <div className={styles.emptyState}>
-                                <span className={styles.emptyIcon}>✍️</span>
                                 <h3>Geen favoriete dichters</h3>
                                 <p>Voeg dichters toe aan je favorieten</p>
                             </div>
@@ -333,7 +330,7 @@ export function FavoritesSection() {
                                                 className={styles.removeButton}
                                                 aria-label="Verwijder uit favorieten"
                                             >
-                                                ✕
+                                                <Icon name="close" />
                                             </button>
                                         </div>
                                         <p className={styles.addedDate}>

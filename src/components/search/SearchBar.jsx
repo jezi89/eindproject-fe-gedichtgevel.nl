@@ -32,7 +32,7 @@ export function SearchBar({
     }
     if (width && width <= 768) {
       // Standard mobile
-      return "Zoek op dichter/titel";
+      return "Dichter of titel";
     }
     return placeholder; // Desktop / Tablet
   };
@@ -106,7 +106,6 @@ export function SearchBar({
 
   const handleSearchClick = (e) => {
     if (e) e.preventDefault();
-    console.log("Search button clicked with term:", searchTerm);
     if (onSearch) {
       onSearch(searchTerm);
     }
@@ -156,7 +155,7 @@ export function SearchBar({
               className={styles.searchButton}
               aria-label="Zoeken"
             >
-              ZOEK
+              Zoek
             </button>
           </div>
         </div>

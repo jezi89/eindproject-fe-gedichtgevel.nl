@@ -724,3 +724,95 @@ a
 
 	}
   }
+
+// USP-blok: was 11px op telefoons, met koppen die niet mochten afbreken
+@include media-down($screen-lg) {
+  .uspHeading {
+    min-width: 0;
+    height:    auto;
+    padding:   $spacing-xs $spacing-s;
+
+    h3 {
+      font-size:      1.25rem;
+      line-height:    1.3;
+      white-space:    normal;
+      letter-spacing: 0;
+    }
+  }
+
+  .uspContent p {
+    font-size:   1rem;
+    line-height: 1.5;
+    max-width:   32ch;
+  }
+
+  .uspContainer { gap: $spacing-xl; }
+}
+
+@media (max-width: 768px) {
+  // De vaste 170px liet de intro achter het zoekveld doorlopen
+  .heroContainer {
+    box-sizing:     border-box;
+    width:          100%;
+    height:         auto;
+    padding-inline: $spacing-m;
+    gap:            $spacing-m;
+  }
+
+  .heroSection { padding: $spacing-xl 0 $spacing-l; }
+
+  .homePage { margin-top: 0; }
+
+  .heroHeading {
+    font-size:   clamp(2rem, 9.5vw, 2.75rem);
+    line-height: 1.15;
+  }
+
+  .heroParagraph { font-size: 1.125rem; line-height: 1.5; }
+}
+
+// Telefoon: zoekveld eerst, filters er als één regel onder
+@media (max-width: 768px) {
+  // Het zoekveld zegt zelf al wat het doet
+  .searchCTAContainer { display: none; }
+
+  .searchContainer {
+    max-width: none;
+    margin:    0;
+    padding:   0 $spacing-m;
+    box-sizing: border-box;
+    gap:       $spacing-xs;
+  }
+
+  .filterBarContainer {
+    order:       1;
+    width:       100%;
+    min-height:  0;
+    margin-left: 0;
+    padding:     0;
+    background:  none;
+  }
+
+  .filterContainer {
+    flex-wrap:     nowrap;
+    width:         100%;
+    min-height:    0;
+    margin:        0;
+    padding:       0;
+    border:        1px solid $secondary-muted;
+    border-radius: $border-radius-sm;
+    gap:           0;
+  }
+
+  .filterItem {
+    position:  static;
+    flex:      1 1 0;
+    min-width: 0;
+
+    & + & { border-left: 1px solid $secondary-muted; }
+
+    // "Tot 60 regels" is de langste waarde
+    &:nth-child(2) { flex-grow: 1.3; }
+    &:nth-child(3) { flex-grow: 1.1; }
+  }
+}

@@ -22,6 +22,14 @@ export function serializeCanvasState(canvasState, poemData = null) {
                 x: canvasState.poemOffset?.x ?? 170,
                 y: canvasState.poemOffset?.y ?? 0
             },
+            poemScale: canvasState.poemScale ?? 1,
+            poemRotation: canvasState.poemRotation ?? 0,
+
+            // Plek ten opzichte van de foto in plaats van het scherm; gaat bij
+            // het openen voor poemOffset. Zie utils/canvas/photoPlacement.js
+            placement: canvasState.placement ?? canvasState.getPlacementRef?.current?.() ?? null,
+            editor: canvasState.editor ?? 'desktop',
+            paintStyle: canvasState.paintStyle ?? null,
 
             // Background - normalize string to object if needed
             backgroundImage: (() => {
@@ -171,6 +179,11 @@ export function deserializeCanvasState(designSettings) {
         const canvasState = {
             // Poem positioning
             poemOffset: designSettings.poemOffset || {x: 170, y: 0},
+            poemScale: designSettings.poemScale ?? 1,
+            poemRotation: designSettings.poemRotation ?? 0,
+            placement: designSettings.placement ?? null,
+            editor: designSettings.editor ?? 'desktop',
+            paintStyle: designSettings.paintStyle ?? null,
 
             // Background
             backgroundImage: designSettings.backgroundImage || null,

@@ -7,6 +7,7 @@
  * @module components/account/SettingsSection
  */
 
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import {useState} from 'react';
 import {useNavigate} from 'react-router';
 import {useAuth} from '@/hooks/auth/useAuth';
@@ -121,16 +122,16 @@ export function SettingsSection() {
                 <div className={styles.errorMessage}>
                     <span>{error?.message || String(error) || 'Er is een fout opgetreden'}</span>
                     <button onClick={clearMessages} className={styles.closeMessage}>
-                        ✕
+                        <Icon name="close" />
                     </button>
                 </div>
             )}
 
             {saveSuccess && (
                 <div className={styles.successMessage}>
-                    <span>✓ Wijzigingen opgeslagen</span>
+                    <span>Wijzigingen opgeslagen</span>
                     <button onClick={clearMessages} className={styles.closeMessage}>
-                        ✕
+                        <Icon name="close" />
                     </button>
                 </div>
             )}
@@ -138,7 +139,6 @@ export function SettingsSection() {
             {/* Profile Settings */}
             <section className={styles.settingCard}>
                 <h3 className={styles.cardTitle}>
-                    <span className={styles.cardIcon}>👤</span>
                     Profielinstellingen
                 </h3>
 
@@ -183,7 +183,6 @@ export function SettingsSection() {
             {/* Password Change */}
             <section className={styles.settingCard}>
                 <h3 className={styles.cardTitle}>
-                    <span className={styles.cardIcon}>🔒</span>
                     Wachtwoord wijzigen
                 </h3>
 
@@ -233,7 +232,6 @@ export function SettingsSection() {
             {/* Preferences */}
             <section className={styles.settingCard}>
                 <h3 className={styles.cardTitle}>
-                    <span className={styles.cardIcon}>⚙️</span>
                     Voorkeuren
                 </h3>
 
@@ -281,13 +279,12 @@ export function SettingsSection() {
             {/* Privacy & Data */}
             <section className={styles.settingCard}>
                 <h3 className={styles.cardTitle}>
-                    <span className={styles.cardIcon}>🔐</span>
                     Privacy & Gegevens
                 </h3>
 
                 <div className={styles.settingItem}>
                     <button onClick={handleExportData} className={styles.secondaryButton}>
-                        📥 Export mijn gegevens
+                        Export mijn gegevens
                     </button>
                     <p className={styles.helpText}>
                         Download al je gegevens in JSON-formaat
@@ -298,7 +295,6 @@ export function SettingsSection() {
             {/* Danger Zone */}
             <section className={`${styles.settingCard} ${styles.dangerCard}`}>
                 <h3 className={styles.cardTitle}>
-                    <span className={styles.cardIcon}>⚠️</span>
                     Gevarenzone
                 </h3>
 
@@ -308,7 +304,7 @@ export function SettingsSection() {
                             onClick={() => setShowDeleteConfirm(true)}
                             className={styles.dangerButton}
                         >
-                            🗑️ Account verwijderen
+                            Account verwijderen
                         </button>
                         <p className={styles.helpText}>
                             Permanent verwijderen van je account en alle gegevens
@@ -317,7 +313,7 @@ export function SettingsSection() {
                 ) : (
                     <div className={styles.confirmDelete}>
                         <p className={styles.warningText}>
-                            ⚠️ Dit kan niet ongedaan worden gemaakt. Al je favorieten en gegevens worden permanent verwijderd.
+                            Dit kan niet ongedaan worden gemaakt. Al je favorieten en gegevens worden permanent verwijderd.
                         </p>
                         <div className={styles.confirmButtons}>
                             <button

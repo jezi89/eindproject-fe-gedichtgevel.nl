@@ -2,6 +2,11 @@ import React, {useEffect, useRef, useState, useMemo, forwardRef, useImperativeHa
 import {Assets, Texture, Rectangle} from 'pixi.js';
 import defaultBackground from '@/assets/default-poem-background.png';
 import {calculateOptimalImageRequest, IMAGE_QUALITY_MODE} from '@/utils/imageOptimization';
+import {getRenderResolution} from '@/utils/viewport';
+
+/** Schaal waarbij de foto het hele canvas vult; wat overschiet valt buiten beeld. */
+const getCoverScale = (width, height, canvasWidth, canvasHeight) =>
+    Math.max(canvasWidth / width, canvasHeight / height);
 
 export const BackgroundImage = forwardRef(({
     imageUrl,
@@ -46,6 +51,19 @@ export const BackgroundImage = forwardRef(({
     const effectiveUrl = useMemo(() => {
         if (!photoData) {
             return imageUrl;
+        }
+
+        // Staand scherm: vraag de foto op in het formaat waarin hij getoond wordt
+        if (canvasHeight > canvasWidth && photoData.width && photoData.height) {
+            const coverScale = getCoverScale(photoData.width, photoData.height, canvasWidth, canvasHeight);
+            // 'high' vermenigvuldigt zelf al met 2,5
+            const density = imageQualityMode === IMAGE_QUALITY_MODE.HIGH ? 1 : getRenderResolution();
+            return calculateOptimalImageRequest(
+                photoData,
+                photoData.width * coverScale * density,
+                photoData.height * coverScale * density,
+                imageQualityMode
+            );
         }
 
         return calculateOptimalImageRequest(
@@ -121,7 +139,10 @@ export const BackgroundImage = forwardRef(({
     const isPortrait = texture.height > texture.width;
     let scale = 1;
 
-    if (isPortrait) {
+    if (canvasHeight > canvasWidth) {
+        // Een liggende foto passend maken op een telefoon laat 3/4 van het scherm zwart
+        scale = getCoverScale(texture.width, texture.height, canvasWidth, canvasHeight);
+    } else if (isPortrait) {
         scale = canvasWidth / texture.width;
     } else {
         const scaleX = canvasWidth / texture.width;
