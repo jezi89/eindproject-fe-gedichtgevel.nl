@@ -8,6 +8,7 @@
 import {supabase} from '../supabase/supabase';
 import {serializeCanvasState} from './canvasStateSerializer';
 import {getPrivatePhotoUrls} from '../supabase/storageService';
+import {splitPoemLines} from '../../utils/poem/poemStructure';
 
 /** Een link naar een besloten foto verloopt; bewaar alleen het pad. */
 function withoutTemporaryUrl(photo) {
@@ -210,7 +211,8 @@ export async function loadDesign(designId, userId = null) {
                 ...design,
                 poem: {
                     ...data.poem,
-                    lines: data.poem.content.split('\n')
+                    // De regelnummers in een ontwerp horen bij de regels van toen
+                    lines: data.design_settings?.poemReference?.lines ?? splitPoemLines(data.poem.content)
                 }
             }
         };

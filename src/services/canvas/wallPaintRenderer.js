@@ -15,11 +15,15 @@ import {
 } from 'pixi.js';
 import {PAINTS} from '@/data/canvas/mobileEditorOptions.js';
 import {invert, squareToQuad} from '@/utils/canvas/photoPlacement.js';
+import {AUTHOR_INDEX, getLineY, MAX_BLOCKS, TITLE_INDEX} from '@/utils/canvas/poemSelection.js';
 
 const MAX_PHOTO_SIZE = 2048;
 const MAX_TEXT_SIZE = 2048;
 const BOX_MARGIN = 10; // ruimte voor krullen en staartletters
 const ANCHOR = {left: 0, center: 0.5, right: 1};
+const BLOCKS = Array.from({length: MAX_BLOCKS}, (_, i) => i);
+// Legt elk punt buiten de tekst, voor blokken die niet in gebruik zijn
+const OFF_WALL = [0, 0, 0, 0, 0, 0, 2, 2, 1];
 
 const VERTEX = `
 in vec2 aPosition;
@@ -42,9 +46,9 @@ in vec2 vUV;
 out vec4 finalColor;
 uniform sampler2D uWall;
 uniform sampler2D uSoft;
-uniform sampler2D uText;
-uniform mat3 uToText;
-uniform vec2 uBox;
+${BLOCKS.map((i) => `uniform sampler2D uText${i};
+uniform mat3 uToText${i};
+uniform vec2 uBox${i};`).join('\n')}
 uniform vec2 uStep;
 uniform vec3 uPaint;
 uniform float uCover;
@@ -62,15 +66,27 @@ float noise(vec2 p) {
                mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// Dekking van een blok op dit punt; q is de plek in de eenheden van het gedicht
+float inkOf(sampler2D ink, mat3 toText, vec2 box, vec2 point, out vec2 q) {
+    vec3 t = toText * vec3(point, 1.0);
+    vec2 uv = t.xy / t.z;
+    vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+    q = uv * box;
+    return texture(ink, uv).a * inside.x * inside.y * step(0.0, t.z);
+}
+
 void main() {
     vec3 wall = texture(uWall, vUV).rgb;
     vec2 slope = vec2(wallAt(vec2(uStep.x, 0.0)) - wallAt(vec2(-uStep.x, 0.0)),
                       wallAt(vec2(0.0, uStep.y)) - wallAt(vec2(0.0, -uStep.y)));
 
-    vec3 t = uToText * vec3(vUV + slope * uStep * 3.0, 1.0);
-    vec2 uv = t.xy / t.z;
-    vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
-    float mask = texture(uText, uv).a * inside.x * inside.y * step(0.0, t.z);
+    vec2 point = vUV + slope * uStep * 3.0;
+    vec2 q = vec2(0.0);
+    vec2 blockQ;
+    float mask = 0.0;
+    float ink;
+${BLOCKS.map((i) => `    ink = inkOf(uText${i}, uToText${i}, uBox${i}, point, blockQ);
+    if (ink > mask) { mask = ink; q = blockQ; }`).join('\n')}
 
     vec3 soft = texture(uSoft, vUV).rgb;
     float around = max(luma(soft), 0.05);
@@ -78,7 +94,6 @@ void main() {
     float light = clamp(0.72 + around * 0.75, 0.75, 1.2);
     float shade = mix(1.0, clamp(relief, 0.3, 1.3), 0.38) * light;
 
-    vec2 q = uv * uBox;
     float patches = noise(q / 5.6) * 0.45 + noise(q / 1.9) * 0.3 + noise(q / 28.0) * 0.25;
     float cover = uCover
         * (1.0 - uWear * smoothstep(0.5, 0.74, patches))
@@ -132,31 +147,31 @@ function getAverageLuminance(canvas) {
 }
 
 /**
- * Bouwt het gedicht op met dezelfde maten als CanvasContent en useTextStyles
- * op desktop: titel 48 px, dichter 24 px, daaronder de regels.
+ * Bouwt één blok op met dezelfde maten als CanvasContent en useTextStyles
+ * op desktop: titel 48 px, dichter 24 px en de regels in `fontSize`.
  */
-function buildPoem(poem, fontFamily, layout, resolution) {
-    const {fontSize, lineHeight, letterSpacing, textAlign, fontWeight, fontStyle} = layout;
-    const authorY = fontSize * 1.5 + 20;
-    const poemY = authorY + fontSize * 0.75 + 20;
+function buildBlock(poem, block, fontFamily, layout, resolution) {
+    const {fontSize, letterSpacing, textAlign, fontWeight, fontStyle} = layout;
     const container = new Container();
 
-    const add = (text, y, style) => {
+    const add = (text, index, style) => {
         const node = new Text({
             text,
             style: {fontFamily, fill: '#ffffff', padding: 30, ...style},
             resolution,
         });
         node.anchor.set(ANCHOR[textAlign] ?? 0.5, 0);
-        node.y = y;
+        node.y = getLineY(index, poem, layout);
         container.addChild(node);
     };
 
-    add(poem.title, 0, {fontSize: 48, fontWeight: 'bold'});
-    add(poem.author, authorY, {fontSize: 24, fontStyle: 'italic'});
-    poem.lines.forEach((line, index) => add(line, poemY + index * lineHeight, {
-        fontSize, letterSpacing, fontWeight, fontStyle, lineHeight: fontSize + 12,
-    }));
+    block.forEach((index) => {
+        if (index === TITLE_INDEX) add(poem.title, index, {fontSize: 48, fontWeight: 'bold'});
+        else if (index === AUTHOR_INDEX) add(poem.author, index, {fontSize: 24, fontStyle: 'italic'});
+        else add(poem.lines[index], index, {
+            fontSize, letterSpacing, fontWeight, fontStyle, lineHeight: fontSize + 12,
+        });
+    });
     return container;
 }
 
@@ -190,10 +205,12 @@ export async function createWallPaintRenderer(canvas) {
         resources: {
             uWall: Texture.EMPTY.source,
             uSoft: Texture.EMPTY.source,
-            uText: Texture.EMPTY.source,
+            ...Object.fromEntries(BLOCKS.map((i) => [`uText${i}`, Texture.EMPTY.source])),
             paint: {
-                uToText: {value: new Matrix().toArray(true), type: 'mat3x3<f32>'},
-                uBox: {value: new Float32Array([1, 1]), type: 'vec2<f32>'},
+                ...Object.fromEntries(BLOCKS.flatMap((i) => [
+                    [`uToText${i}`, {value: new Float32Array(OFF_WALL), type: 'mat3x3<f32>'}],
+                    [`uBox${i}`, {value: new Float32Array([1, 1]), type: 'vec2<f32>'}],
+                ])),
                 uStep: {value: new Float32Array([0, 0]), type: 'vec2<f32>'},
                 uPaint: {value: new Float32Array([1, 1, 1]), type: 'vec3<f32>'},
                 uCover: {value: 1, type: 'f32'},
@@ -217,7 +234,7 @@ export async function createWallPaintRenderer(canvas) {
 
     let photoTexture = null;
     let softTexture = null;
-    let textTexture = null;
+    let textTextures = [];
     let photoSize = null;
     let frame = 0;
     let destroyed = false;
@@ -250,42 +267,54 @@ export async function createWallPaintRenderer(canvas) {
             return {...photoSize, luminance: getAverageLuminance(soft)};
         },
 
-        /** Geeft het tekstvak terug, in de eenheden van het gedicht. */
-        setPoem(poem, fontFamily, layout) {
+        /** Tekent elk blok en geeft de tekstvakken terug, in de eenheden van het gedicht. */
+        setPoem(poem, blocks, fontFamily, layout) {
             // Maten van voor het laden van het lettertype kloppen niet meer
             CanvasTextMetrics.clearMetrics();
-            const draft = buildPoem(poem, fontFamily, layout, 1);
-            const box = measure(draft);
-            draft.destroy({children: true});
+            const previous = textTextures;
 
-            const scale = Math.min(MAX_TEXT_SIZE / box.width, MAX_TEXT_SIZE / box.height, 4);
-            const container = buildPoem(poem, fontFamily, layout, scale);
-            const next = RenderTexture.create({
-                width: Math.ceil(box.width * scale),
-                height: Math.ceil(box.height * scale),
-                autoGenerateMipmaps: true,
-            });
-            renderer.render({
-                container,
-                target: next,
-                clear: true,
-                transform: new Matrix(scale, 0, 0, scale, -box.x * scale, -box.y * scale),
-            });
-            next.source.updateMipmaps();
-            container.destroy({children: true});
+            const drawn = blocks.map((block) => {
+                const draft = buildBlock(poem, block, fontFamily, layout, 1);
+                const box = measure(draft);
+                draft.destroy({children: true});
 
-            shader.resources.uText = next.source;
-            uniforms.uBox = new Float32Array([box.width, box.height]);
-            textTexture?.destroy(true);
-            textTexture = next;
+                const scale = Math.min(MAX_TEXT_SIZE / box.width, MAX_TEXT_SIZE / box.height, 4);
+                const container = buildBlock(poem, block, fontFamily, layout, scale);
+                const texture = RenderTexture.create({
+                    width: Math.ceil(box.width * scale),
+                    height: Math.ceil(box.height * scale),
+                    autoGenerateMipmaps: true,
+                });
+                renderer.render({
+                    container,
+                    target: texture,
+                    clear: true,
+                    transform: new Matrix(scale, 0, 0, scale, -box.x * scale, -box.y * scale),
+                });
+                texture.source.updateMipmaps();
+                container.destroy({children: true});
+                return {box, texture};
+            });
+
+            textTextures = drawn.map(({texture}) => texture);
+            BLOCKS.forEach((i) => {
+                const {box, texture} = drawn[i] ?? {};
+                shader.resources[`uText${i}`] = (texture ?? Texture.EMPTY).source;
+                uniforms[`uBox${i}`] = new Float32Array(box ? [box.width, box.height] : [1, 1]);
+                if (!box) uniforms[`uToText${i}`] = new Float32Array(OFF_WALL);
+            });
+            previous.forEach((texture) => texture.destroy(true));
             requestDraw();
-            return box;
+            return drawn.map(({box}) => box);
         },
 
-        setCorners(corners) {
-            const m = invert(squareToQuad(corners));
-            // GLSL leest matrices kolom voor kolom
-            uniforms.uToText = new Float32Array([m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]);
+        /** Vier hoeken op de foto per blok, in de volgorde van setPoem. */
+        setBlockCorners(blockCorners) {
+            blockCorners.forEach((corners, i) => {
+                const m = invert(squareToQuad(corners));
+                // GLSL leest matrices kolom voor kolom
+                uniforms[`uToText${i}`] = new Float32Array([m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]);
+            });
             requestDraw();
         },
 
@@ -325,7 +354,7 @@ export async function createWallPaintRenderer(canvas) {
         destroy() {
             destroyed = true;
             cancelAnimationFrame(frame);
-            [photoTexture, softTexture, textTexture].forEach((texture) => texture?.destroy(true));
+            [photoTexture, softTexture, ...textTextures].forEach((texture) => texture?.destroy(true));
             stage.destroy({children: true});
             renderer.destroy();
         },

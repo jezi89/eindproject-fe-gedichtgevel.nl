@@ -3,8 +3,8 @@ import {useFontManager} from '@/hooks/canvas/useFontManager.js';
 import {COLORS, PAINTS} from '@/data/canvas/mobileEditorOptions.js';
 import styles from '../MobileEditor.module.scss';
 
-export function PoemStep({design, isPlacingCorners, onTogglePlacingCorners, onChooseOtherPoem}) {
-    const {font, fonts, color, paint, isFlat, resetCorners, update} = design;
+export function PoemStep({design, isPlacingCorners, onTogglePlacingCorners, onPickLines, onChooseOtherPoem}) {
+    const {font, fonts, color, paint, isFlat, resetCorners, update, selection} = design;
     const {loadFont} = useFontManager();
 
     // Elke naam staat in zijn eigen letter, dus die moeten geladen zijn
@@ -31,7 +31,16 @@ export function PoemStep({design, isPlacingCorners, onTogglePlacingCorners, onCh
 
     return (
         <>
-            <p className={styles.hint}>Sleep, of schaal en draai met twee vingers.</p>
+            <div className={styles.hintRow}>
+                <p className={styles.hint}>
+                    {selection?.loose
+                        ? 'Sleep elk blok apart. Naast de tekst sleep je alles.'
+                        : 'Sleep, of schaal en draai met twee vingers.'}
+                </p>
+                <button type="button" className={styles.smallButton} onClick={onPickLines}>
+                    Regels kiezen
+                </button>
+            </div>
 
             <div className={styles.fonts} role="group" aria-label="Lettertype">
                 {fonts.map((name) => (
@@ -78,7 +87,7 @@ export function PoemStep({design, isPlacingCorners, onTogglePlacingCorners, onCh
 
             <div className={styles.links}>
                 <button type="button" className={styles.link} onClick={() => onTogglePlacingCorners(true)}>
-                    Hoeken op de muur leggen
+                    Hoeken op de muur
                 </button>
                 <button type="button" className={styles.link} onClick={onChooseOtherPoem}>
                     Ander gedicht

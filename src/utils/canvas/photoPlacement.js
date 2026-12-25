@@ -70,6 +70,35 @@ export function createProjector(box, corners) {
     });
 }
 
+/** Omgekeerd: van een punt op de vierhoek terug naar de ruimte van het gedicht. */
+export function createUnprojector(box, corners) {
+    const matrix = invert(squareToQuad(corners));
+    return (point) => {
+        const {x, y} = project(matrix, point);
+        return {x: box.x + x * box.width, y: box.y + y * box.height};
+    };
+}
+
+/** Zelfde vlak op de muur, ander tekstvak: het gedicht zelf verspringt niet. */
+export function reframe({box, corners}, nextBox) {
+    return {box: nextBox, corners: boxCorners(nextBox).map(createProjector(box, corners))};
+}
+
+export function unionBox(boxes) {
+    const x = Math.min(...boxes.map((b) => b.x));
+    const y = Math.min(...boxes.map((b) => b.y));
+    return {
+        x,
+        y,
+        width: Math.max(...boxes.map((b) => b.x + b.width)) - x,
+        height: Math.max(...boxes.map((b) => b.y + b.height)) - y,
+    };
+}
+
+export function moveBox(box, {x, y}) {
+    return {...box, x: box.x + x, y: box.y + y};
+}
+
 /**
  * Verschuift, draait en schaalt punten zoals twee vingers dat doen:
  * `from` en `to` zijn de vingerposities voor en na de beweging.
@@ -179,4 +208,53 @@ export function getDefaultCorners(box, photo) {
         }),
         photo
     );
+}
+
+const FIT_MARGIN = 0.08;
+const MAX_FIT_SCALE = 12;
+
+/**
+ * Nieuwe tekst op dezelfde muur: maak hem zo groot als past. Draaiing en
+ * perspectief blijven, want die horen bij de muur en niet bij de tekst.
+ */
+export function refit(placement, nextBox, photo) {
+    const flat = toSimilarity(placement.box, toPixels(placement.corners, photo));
+    if (flat) {
+        const start = toPixels(getDefaultCorners(nextBox, photo), photo);
+        const c = centerOf(start);
+        const cos = Math.cos(flat.rotation);
+        const sin = Math.sin(flat.rotation);
+        return {
+            box: nextBox,
+            corners: toFractions(start.map((p) => ({
+                x: c.x + (p.x - c.x) * cos - (p.y - c.y) * sin,
+                y: c.y + (p.x - c.x) * sin + (p.y - c.y) * cos,
+            })), photo),
+        };
+    }
+
+    const toPhoto = createProjector(placement.box, placement.corners);
+    const old = placement.box;
+    const center = {x: old.x + old.width / 2, y: old.y + old.height / 2};
+    const cornersAt = (scale) => boxCorners({
+        x: center.x - (nextBox.width * scale) / 2,
+        y: center.y - (nextBox.height * scale) / 2,
+        width: nextBox.width * scale,
+        height: nextBox.height * scale,
+    }).map(toPhoto);
+    const fits = (scale) => {
+        const corners = cornersAt(scale);
+        return isConvex(corners) && corners.every(({x, y}) => (
+            x >= FIT_MARGIN && x <= 1 - FIT_MARGIN && y >= FIT_MARGIN && y <= 1 - FIT_MARGIN
+        ));
+    };
+
+    let low = 0.02;
+    let high = MAX_FIT_SCALE;
+    for (let i = 0; i < 24; i += 1) {
+        const middle = (low + high) / 2;
+        if (fits(middle)) low = middle;
+        else high = middle;
+    }
+    return {box: nextBox, corners: cornersAt(low)};
 }

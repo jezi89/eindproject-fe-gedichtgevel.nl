@@ -4,7 +4,9 @@ import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import {useMobileDesign} from '@/hooks/canvas/useMobileDesign.js';
 import {usePoemGestures} from '@/hooks/canvas/usePoemGestures.js';
 import {CornerHandles} from './CornerHandles.jsx';
+import {BlockOutlines} from './BlockOutlines.jsx';
 import {WallStep} from './steps/WallStep.jsx';
+import {LinePicker} from './steps/LinePicker.jsx';
 import {PoemStep} from './steps/PoemStep.jsx';
 import {ShareStep} from './steps/ShareStep.jsx';
 import styles from './MobileEditor.module.scss';
@@ -31,14 +33,15 @@ export function MobileEditor({poemData, savedCanvasState, currentDesignId, onBac
     const canvasHostRef = useRef(null);
     const spaceRef = useRef(null);
     const [step, setStep] = useState('wall');
-    const [isPlacingCorners, setIsPlacingCorners] = useState(false);
+    const [task, setTask] = useState(null); // null | 'corners' | 'lines', binnen de stap Gedicht
+    const isPlacingCorners = task === 'corners';
     const [space, setSpace] = useState({width: 0, height: 0});
 
     const design = useMobileDesign({poem: poemData, savedState: savedCanvasState, hostRef: canvasHostRef});
     const {renderer, status, photoInfo, corners, setCorners} = design;
     const frame = useMemo(() => fitInside(photoInfo, space), [photoInfo, space]);
-    const gestures = usePoemGestures({
-        corners, frame, onChange: setCorners,
+    const {activeBlock, handlers} = usePoemGestures({
+        corners, frame, onChange: setCorners, findBlock: design.findBlock, moveBlock: design.moveBlock,
         enabled: status === 'ready' && step !== 'share' && !isPlacingCorners,
     });
 
@@ -60,7 +63,7 @@ export function MobileEditor({poemData, savedCanvasState, currentDesignId, onBac
     }, [renderer, frame]);
 
     const goTo = (id) => {
-        setIsPlacingCorners(false);
+        setTask(null);
         setStep(id);
     };
 
@@ -85,9 +88,12 @@ export function MobileEditor({poemData, savedCanvasState, currentDesignId, onBac
                     tabIndex={0}
                     role="application"
                     aria-label="Gedicht op de muur. Verplaats met de pijltjestoetsen, schaal met plus en min."
-                    {...gestures}
+                    {...handlers}
                 >
                     <div ref={canvasHostRef}/>
+                    {step === 'poem' && !isPlacingCorners && design.selection?.loose && design.blockCorners && (
+                        <BlockOutlines blocks={design.blockCorners} frame={frame} activeBlock={activeBlock}/>
+                    )}
                     {isPlacingCorners && corners && (
                         <CornerHandles corners={corners} frame={frame} onChange={setCorners}/>
                     )}
@@ -105,11 +111,15 @@ export function MobileEditor({poemData, savedCanvasState, currentDesignId, onBac
 
             <section className={styles.panel} aria-label={STEPS.find(({id}) => id === step).label}>
                 {step === 'wall' && <WallStep photo={design.photo} onSelect={design.setPhoto}/>}
-                {step === 'poem' && (
+                {step === 'poem' && task === 'lines' && (
+                    <LinePicker design={design} poem={poemData} onDone={() => setTask(null)}/>
+                )}
+                {step === 'poem' && task !== 'lines' && (
                     <PoemStep
                         design={design}
                         isPlacingCorners={isPlacingCorners}
-                        onTogglePlacingCorners={setIsPlacingCorners}
+                        onTogglePlacingCorners={(isOn) => setTask(isOn ? 'corners' : null)}
+                        onPickLines={() => setTask('lines')}
                         onChooseOtherPoem={chooseOtherPoem}
                     />
                 )}

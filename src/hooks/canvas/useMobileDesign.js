@@ -1,9 +1,16 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useFontManager} from './useFontManager.js';
 import {createWallPaintRenderer} from '@/services/canvas/wallPaintRenderer.js';
 import {loadDraft, saveDraft} from '@/services/canvas/mobileDraftService.js';
 import {BASE_LAYOUT, COLORS, FONTS, PAINTS, WALLS} from '@/data/canvas/mobileEditorOptions.js';
-import {boxCorners, createProjector, getDefaultCorners, toFractions, toPixels, toSimilarity} from '@/utils/canvas/photoPlacement.js';
+import {
+    boxCorners, createProjector, createUnprojector, getDefaultCorners, moveBox, reframe, refit,
+    toPixels, toSimilarity, unionBox,
+} from '@/utils/canvas/photoPlacement.js';
+import {
+    getBlocks, getStanzaStarts, getVisiblePoem, MAX_BLOCKS, simplifySelection, toBlockOffsets, toLineOverrides,
+} from '@/utils/canvas/poemSelection.js';
+import {analyzePoem} from '@/utils/poem/poemStructure.js';
 import {calculateOptimalImageRequest} from '@/utils/imageOptimization.js';
 
 const [LIGHT, DARK] = COLORS.map((color) => color.value);
@@ -11,6 +18,18 @@ const SITE_FONT = 'Quilty'; // staat al in de eigen stylesheet
 const PHOTO_REQUEST_SIZE = 1600;
 
 const getPoemKey = (poem) => `${poem.title}|${poem.author}`;
+
+/** Welke tekst staat in welke blokken; hoort altijd bij precies één selectie. */
+function getComposition(poem, selection, stanzas) {
+    const visible = getVisiblePoem(poem, selection);
+    const blocks = getBlocks(visible, Boolean(selection?.loose), getStanzaStarts(selection, stanzas));
+    return {visible, blocks: blocks.slice(0, MAX_BLOCKS)};
+}
+
+// Losmaken verandert de tekst niet, dus ook niet de plek
+const getTextKey = (selection) => (selection ? [selection.title, selection.author, ...selection.lines].join() : '');
+
+const moveBoxes = (boxes, offsets) => boxes.map((box, i) => moveBox(box, offsets[i] ?? {x: 0, y: 0}));
 
 function getPhotoUrl(photo) {
     // Pexels, Flickr en Commons leveren elk formaat; kies er een voor de telefoon
@@ -28,6 +47,8 @@ function getInitialDesign(poem, saved) {
         paint: 'vers',
         layout: BASE_LAYOUT,
         placement: null,
+        selection: null,
+        offsets: [], // verschuiving per los blok, in de eenheden van het gedicht
     };
 
     if (saved) {
@@ -39,6 +60,11 @@ function getInitialDesign(poem, saved) {
             paint: PAINTS[saved.paintStyle] ? saved.paintStyle : 'vers',
             layout: Object.fromEntries(Object.keys(BASE_LAYOUT).map((key) => [key, saved[key]])),
             placement: saved.placement,
+            selection: saved.poemSelection,
+            offsets: toBlockOffsets(
+                getComposition(poem, saved.poemSelection, analyzePoem(poem.lines).stanzas).blocks,
+                saved.lineOverrides
+            ),
         };
     }
 
@@ -46,7 +72,11 @@ function getInitialDesign(poem, saved) {
     if (!draft?.photo) return empty;
     // Bij een ander gedicht blijven muur en stijl staan, de plek begint opnieuw
     const isSamePoem = draft.poemKey === getPoemKey(poem);
-    return {...empty, ...draft.design, photo: draft.photo, placement: isSamePoem ? draft.design.placement : null};
+    const {placement, selection, offsets, ...style} = draft.design;
+    return {
+        ...empty, ...style, photo: draft.photo,
+        ...(isSamePoem && {placement, selection: selection ?? null, offsets: offsets ?? []}),
+    };
 }
 
 /**
@@ -58,13 +88,20 @@ export function useMobileDesign({poem, savedState, hostRef}) {
     const [renderer, setRenderer] = useState(null);
     const [generation, setGeneration] = useState(0);
     const [photoInfo, setPhotoInfo] = useState(null);
-    const [box, setBox] = useState(null);
+    const [drawn, setDrawn] = useState(null); // {composition, boxes} van de laatst getekende tekst
     const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
     const {loadFont} = useFontManager();
     const loadFontRef = useRef(loadFont);
     loadFontRef.current = loadFont;
 
-    const {photo, font, layout, placement, paint} = design;
+    const {photo, font, layout, placement, paint, selection, offsets} = design;
+    const structure = useMemo(() => analyzePoem(poem.lines), [poem]);
+    const composition = useMemo(
+        () => getComposition(poem, selection, structure.stanzas),
+        [poem, selection, structure]
+    );
+    // Bij een andere tekst moet het gedicht opnieuw passend op de muur
+    const placedText = useRef(getTextKey(selection));
     const photoUrl = getPhotoUrl(photo);
     const color = design.color ?? (photoInfo?.luminance > 0.55 ? DARK : LIGHT);
 
@@ -125,33 +162,43 @@ export function useMobileDesign({poem, savedState, hostRef}) {
             ? Promise.all(['400', 'bold', 'italic'].map((style) => document.fonts.load(`${style} 16px "${font}"`)))
             : loadFontRef.current(font);
         Promise.resolve(ready).catch(() => null).then(() => {
-            if (!cancelled) setBox(renderer.setPoem(poem, font, layout));
+            if (cancelled) return;
+            setDrawn({composition, boxes: renderer.setPoem(composition.visible, composition.blocks, font, layout)});
         });
         return () => {
             cancelled = true;
         };
-    }, [renderer, poem, font, layout]);
+    }, [renderer, composition, font, layout]);
 
-    // Een ander lettertype geeft een ander tekstvak. Reken de hoeken om, zodat
-    // het gedicht even groot en op dezelfde plek blijft in plaats van uit te rekken.
+    // Een ander lettertype geeft een ander tekstvak: het gedicht blijft even groot
+    // op dezelfde plek. Andere regels passen we juist opnieuw in op de foto.
     useEffect(() => {
-        if (!box || !photoInfo) return;
+        if (!drawn || !photoInfo) return;
+        if (drawn.composition !== composition) return;
+        const isNewText = placedText.current !== getTextKey(selection);
+        placedText.current = getTextKey(selection);
         setDesign((prev) => {
+            const box = unionBox(moveBoxes(drawn.boxes, prev.offsets));
             if (!prev.placement) {
                 return {...prev, placement: {box, corners: getDefaultCorners(box, photoInfo)}};
             }
+            if (isNewText) return {...prev, placement: refit(prev.placement, box, photoInfo)};
             const old = prev.placement.box;
             const isSameBox = ['x', 'y', 'width', 'height'].every((key) => Math.abs(old[key] - box[key]) < 0.5);
-            if (isSameBox) return prev;
-            const projectPoint = createProjector(old, prev.placement.corners);
-            return {...prev, placement: {box, corners: boxCorners(box).map(projectPoint)}};
+            return isSameBox ? prev : {...prev, placement: reframe(prev.placement, box)};
         });
-    }, [box, photoInfo]);
+    }, [drawn, photoInfo, composition, selection]);
 
     const corners = placement?.corners;
+    const blockCorners = useMemo(() => {
+        if (!placement || !drawn || drawn.composition !== composition) return null;
+        const toPhoto = createProjector(placement.box, placement.corners);
+        return moveBoxes(drawn.boxes, offsets).map((box) => boxCorners(box).map(toPhoto));
+    }, [placement, drawn, composition, offsets]);
+
     useEffect(() => {
-        if (renderer && corners && box) renderer.setCorners(corners);
-    }, [renderer, corners, box]);
+        if (renderer && blockCorners) renderer.setBlockCorners(blockCorners);
+    }, [renderer, blockCorners]);
 
     useEffect(() => {
         renderer?.setPaint(color, paint);
@@ -170,6 +217,44 @@ export function useMobileDesign({poem, savedState, hostRef}) {
         setDesign((prev) => ({...prev, placement: {...prev.placement, corners: next}}));
     }, []);
 
+    const select = useCallback((next) => {
+        setDesign((prev) => ({...prev, selection: simplifySelection(poem, next), offsets: []}));
+    }, [poem]);
+
+    /** Geeft het losse blok onder een punt op de foto (fracties), of -1. */
+    const findBlock = useCallback((point, slop) => {
+        if (!selection?.loose || !drawn || !placement) return -1;
+        const {x, y} = createUnprojector(placement.box, placement.corners)(point);
+        const distances = moveBoxes(drawn.boxes, offsets).map((box) => Math.hypot(
+            Math.max(box.x - x, 0, x - box.x - box.width),
+            Math.max(box.y - y, 0, y - box.y - box.height)
+        ));
+        const nearest = Math.min(...distances);
+        return nearest <= slop * placement.box.width ? distances.indexOf(nearest) : -1;
+    }, [selection, drawn, placement, offsets]);
+
+    /** Schuift één los blok over de muur; `from` en `to` zijn punten op de foto. */
+    const moveBlock = useCallback((index, from, to) => {
+        if (!drawn) return;
+        setDesign((prev) => {
+            const toPoem = createUnprojector(prev.placement.box, prev.placement.corners);
+            const [start, end] = [toPoem(from), toPoem(to)];
+            const next = drawn.boxes.map((_, i) => {
+                const offset = prev.offsets[i] ?? {x: 0, y: 0};
+                return i === index
+                    ? {x: offset.x + end.x - start.x, y: offset.y + end.y - start.y}
+                    : offset;
+            });
+            const box = moveBox(drawn.boxes[index], next[index]);
+            const center = createProjector(prev.placement.box, prev.placement.corners)({
+                x: box.x + box.width / 2,
+                y: box.y + box.height / 2,
+            });
+            if (center.x < 0 || center.x > 1 || center.y < 0 || center.y > 1) return prev;
+            return {...prev, offsets: next, placement: reframe(prev.placement, unionBox(moveBoxes(drawn.boxes, next)))};
+        });
+    }, [drawn]);
+
     /** Nieuwe muur, dus de oude plek zegt niets meer. */
     const setPhoto = useCallback((next) => {
         // Dezelfde muur nog eens: er valt niets te laden, dus ook niets te wissen
@@ -179,8 +264,8 @@ export function useMobileDesign({poem, savedState, hostRef}) {
     }, [update, photoUrl]);
 
     const resetCorners = useCallback(() => {
-        if (box && photoInfo) setCorners(getDefaultCorners(box, photoInfo));
-    }, [box, photoInfo, setCorners]);
+        if (placement && photoInfo) setCorners(getDefaultCorners(placement.box, photoInfo));
+    }, [placement, photoInfo, setCorners]);
 
     const isFlat = !placement || !photoInfo
         || Boolean(toSimilarity(placement.box, toPixels(placement.corners, photoInfo)));
@@ -188,6 +273,7 @@ export function useMobileDesign({poem, savedState, hostRef}) {
     return {
         renderer, status, photoInfo, corners, color, font, paint, photo, isFlat,
         setCorners, setPhoto, resetCorners, update,
+        selection, structure, select, findBlock, moveBlock, blockCorners,
         fonts: FONTS.includes(font) ? FONTS : [font, ...FONTS],
 
         /** Vorm die canvasStateSerializer en de desktop-editor verwachten. */
@@ -200,6 +286,8 @@ export function useMobileDesign({poem, savedState, hostRef}) {
             poemOffset: {x: 0, y: 0},
             placement,
             paintStyle: paint,
+            poemSelection: selection,
+            lineOverrides: toLineOverrides(composition.blocks, offsets, composition.visible, layout),
             editor: 'mobile',
         }),
     };
