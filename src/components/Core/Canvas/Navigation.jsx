@@ -1,3 +1,4 @@
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import styles from "./Navigation.module.scss";
 import {MoveControls} from "./MoveControls.jsx";
 import {FloatingShortcutPanel} from "./FloatingShortcutPanel.jsx";
@@ -62,7 +63,7 @@ export default function Navigation({
 
       if (!navigator.share) {
         // Show notification that URL was copied
-        alert("🔗 Link gekopieerd naar klembord!");
+        alert("Link gekopieerd naar klembord!");
       }
     }
   };
@@ -145,11 +146,11 @@ export default function Navigation({
                 aria-label="Open navigatie menu"
                 title="Open navigatie menu"
               >
-                ☰
+                <Icon name="menu" />
               </button>
               <HintLabel
                 targetRef={navbarToggleRef}
-                text="Open nav-menu hier: →"
+                text="Open het menu hier"
                 duration={6000}
               />
             </>
@@ -159,7 +160,7 @@ export default function Navigation({
             className={styles.closeButton}
             aria-label="Collapse Navigation"
           >
-            ✕
+            <Icon name="close" />
           </button>
         </div>
       </div>
@@ -191,14 +192,14 @@ export default function Navigation({
                 className={styles.downloadButton}
                 title="Download als PNG (volledige afbeelding, print-kwaliteit)"
               >
-                🖨️ PNG
+                PNG
               </button>
               <button
                 onClick={() => onExportFullSpriteAsJPG()}
                 className={styles.downloadButton}
                 title="Download als JPG (volledige afbeelding, print-kwaliteit)"
               >
-                🖨️ JPG
+                JPG
               </button>
             </div>
           )}
@@ -214,7 +215,7 @@ export default function Navigation({
                 disabled={isSharing}
                 title="Deel je ontwerp op social media"
               >
-                {isSharing ? "⏳ Uploaden..." : "📤 Delen"}
+                {isSharing ? "Uploaden..." : "Delen"}
               </button>
 
               {/* Share URL display & social buttons */}
@@ -231,14 +232,14 @@ export default function Navigation({
                     className={styles.socialButton}
                     title="Deel op Twitter/X"
                   >
-                    𝕏
+                    X
                   </button>
                   <button
                     onClick={() => openShareDialog("facebook", shareUrl)}
                     className={styles.socialButton}
                     title="Deel op Facebook"
                   >
-                    f
+                    Facebook
                   </button>
                   <button
                     onClick={() =>
@@ -251,24 +252,24 @@ export default function Navigation({
                     className={styles.socialButton}
                     title="Deel via WhatsApp"
                   >
-                    📱
+                    WhatsApp
                   </button>
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(shareUrl);
-                      alert("🔗 Link gekopieerd!");
+                      alert("Link gekopieerd!");
                     }}
                     className={styles.socialButton}
                     title="Kopieer link"
                   >
-                    🔗
+                    Kopieer link
                   </button>
                 </div>
               )}
 
               {/* Error display */}
               {shareError && (
-                <div className={styles.shareError}>⚠️ {shareError}</div>
+                <div className={styles.shareError}>{shareError}</div>
               )}
             </div>
           )}
@@ -293,7 +294,7 @@ export default function Navigation({
             onClick={onSyncAllColorsToGlobal}
             title="Reset alle kleuren naar globaal"
           >
-            🎨
+            <Icon name="drop" />
           </button>
           <button
             type="button"
@@ -301,7 +302,7 @@ export default function Navigation({
             onClick={onSyncAllFontsToGlobal}
             title="Reset alle fonts naar globaal"
           >
-            🔤
+            Aa
           </button>
         </div>
         <div className={styles.buttonGroup}>
@@ -316,7 +317,7 @@ export default function Navigation({
               highlightVisible ? "Turn off highlight" : "Turn on highlight"
             }
           >
-            {highlightVisible ? "🟡" : "⚫"}
+            <Icon name="marker" filled={highlightVisible} />
           </button>
         </div>
       </div>

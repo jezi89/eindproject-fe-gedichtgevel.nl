@@ -1,3 +1,4 @@
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import {memo, useEffect, useRef, useState} from 'react';
 import { useLocation } from 'react-router';
 import styles from './Carrousel.module.scss';
@@ -208,14 +209,13 @@ export const CarouselDots = memo(({totalCount, currentIndex, onNavigate, hideSer
             aria-label="Navigeer door gedichtenseries"
             title="Kies een serie van gedichten"
           >
-            <span className={styles.seriesIcon}>📚</span>
             <span className={styles.seriesText}>Series</span>
             <span
               className={`${styles.seriesArrow} ${
                 showDropdown ? styles.seriesArrowUp : ""
               }`}
             >
-              ▼
+              <Icon name="chevron" />
             </span>
           </button>
         )}

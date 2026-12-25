@@ -37,9 +37,6 @@ export function RouterErrorBoundary() {
     <div className={styles.errorBoundary}>
       <div className={styles.container}>
         <div className={styles.content}>
-          <div className={styles.errorIcon}>
-            {error?.status === 404 ? "🔍" : "⚠️"}
-          </div>
           <h1 className={styles.errorTitle}>{errorTitle}</h1>
           <p className={styles.errorMessage}>{errorMessage}</p>
 

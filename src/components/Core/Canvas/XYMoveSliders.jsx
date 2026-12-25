@@ -204,7 +204,7 @@ export default function XYMoveSliders({
     }
     if (moveMode === "line") {
       if (selectionCount === 0) {
-        return "⚠️ Select lines first to enable movement";
+        return "Select lines first to enable movement";
       }
       const anchorType =
         anchorLineIndex === -2

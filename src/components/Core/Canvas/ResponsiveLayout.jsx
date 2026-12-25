@@ -1,3 +1,4 @@
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React, {memo} from 'react';
 import styles from './ResponsiveLayout.module.scss';
 
@@ -11,12 +12,14 @@ export const ResponsiveLayout = memo(
     layoutPosition = "standard", // 'standard' (Controls Left) or 'swapped' (Controls Right)
     onToggleLayoutPosition,
     isMobile,
-    onMobileCycle,
+    onMobilePanel,
+    onOpenSiteMenu,
   }) => {
     const getLayoutClass = () => {
       let className = styles.layoutContainer;
       if (previewState === "dimmed") className += ` ${styles.dimmed}`;
       else if (previewState === "preview") className += ` ${styles.preview}`;
+      if (isMobile) className += ` ${styles.mobile}`;
       return className;
     };
 
@@ -43,18 +46,6 @@ export const ResponsiveLayout = memo(
           {canvas}
 
           {/* Open Buttons - Render OVER canvas when panels collapsed */}
-          {/* Open Buttons - Render OVER canvas when panels collapsed */}
-          {/* Mobile Cycle Button - Only on Mobile */}
-          {isMobile && onMobileCycle && (
-            <button
-              className={styles.mobileCycleButton}
-              onClick={onMobileCycle}
-              aria-label="Cycle View"
-            >
-              {layout.navVisible ? "🎨" : layout.controlsVisible ? "✕" : "☰"}
-            </button>
-          )}
-
           {/* Desktop Open Buttons - Hide on Mobile */}
           {!isMobile && !layout.controlsVisible && (
             <button
@@ -62,7 +53,7 @@ export const ResponsiveLayout = memo(
               onClick={layout.toggleControls}
               aria-label="Open styling controls"
             >
-              ☰
+              <Icon name="menu" />
             </button>
           )}
 
@@ -72,7 +63,7 @@ export const ResponsiveLayout = memo(
               onClick={layout.toggleNav}
               aria-label="Open navigation"
             >
-              ☰
+              <Icon name="menu" />
             </button>
           )}
         </div>
@@ -93,6 +84,35 @@ export const ResponsiveLayout = memo(
             toggle: layout.toggleNav,
           })}
         </div>
+
+        {/* Mobiel: vaste werkbalk binnen duimbereik, met tekstlabels */}
+        {isMobile && onMobilePanel && (
+          <div className={styles.mobileToolbar}>
+            <button
+              type="button"
+              className={styles.mobileToolbarButton}
+              onClick={() => onMobilePanel("controls")}
+              aria-expanded={layout.controlsVisible}
+            >
+              Vormgeven
+            </button>
+            <button
+              type="button"
+              className={styles.mobileToolbarButton}
+              onClick={() => onMobilePanel("nav")}
+              aria-expanded={layout.navVisible}
+            >
+              Plaatsen en delen
+            </button>
+            <button
+              type="button"
+              className={styles.mobileToolbarButton}
+              onClick={onOpenSiteMenu}
+            >
+              Menu
+            </button>
+          </div>
+        )}
       </div>
     );
   }

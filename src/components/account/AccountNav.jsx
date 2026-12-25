@@ -13,18 +13,15 @@ import styles from './AccountNav.module.scss';
 const tabs = [
     {
         id: 'favorites',
-        label: 'Mijn Favorieten',
-        icon: '⭐'
+        label: 'Mijn Favorieten'
     },
     {
         id: 'stats',
-        label: 'Statistieken',
-        icon: '📊'
+        label: 'Statistieken'
     },
     {
         id: 'settings',
-        label: 'Instellingen',
-        icon: '⚙️'
+        label: 'Instellingen'
     }
 ];
 
@@ -47,7 +44,6 @@ export function AccountNav({activeTab, onTabChange}) {
                         onClick={() => onTabChange(tab.id)}
                         aria-current={activeTab === tab.id ? 'page' : undefined}
                     >
-                        <span className={styles.tabIcon}>{tab.icon}</span>
                         <span className={styles.tabLabel}>{tab.label}</span>
 
                         {/* Active indicator */}

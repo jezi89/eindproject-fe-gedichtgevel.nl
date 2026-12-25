@@ -1,5 +1,6 @@
 // src/pages/CanvasPage/Controls.jsx
 
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React, {useState, useMemo, useEffect} from "react";
 import styles from "./CanvasControls.module.scss";
 import BackgroundControls from "./controls/BackgroundControls.jsx";
@@ -310,7 +311,7 @@ export default function Controls({
                         title="Wissel paneel positie (Links/Rechts)"
                         style={{ marginTop: '2px' }} // Visual alignment
                     >
-                        ⇄
+                        <Icon name="swap" />
                     </button>
                 </div>
                 <button
@@ -318,7 +319,7 @@ export default function Controls({
                     className={styles.closeButton}
                     aria-label="Collapse Controls"
                 >
-                    ✕
+                    <Icon name="close" />
                 </button>
             </div>
 
@@ -326,7 +327,6 @@ export default function Controls({
             {hasSelection && (
                 <div className={styles.selectionIndicator}>
                     <div className={styles.selectionInfo}>
-                        <span className={styles.selectionIcon}>✏️</span>
                         <span className={styles.selectionText}>
                             {selectionCount} {selectionCount === 1 ? 'regel' : 'regels'} geselecteerd
                         </span>
@@ -352,7 +352,7 @@ export default function Controls({
                 className={styles.globalResetButton}
                 title="Reset alle tekstbewerkingen en camera"
             >
-                🔄 Reset Alles
+                Alles terugzetten
             </button>
 
             <BackgroundControls

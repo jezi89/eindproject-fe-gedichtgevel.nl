@@ -379,3 +379,53 @@
   border-radius:    4px;
   background-color: rgba($primary-flame, 0.1);
   }
+
+// Telefoon: het smalle zijpaneel wordt een bottom sheet
+@media (max-width: 768px), (max-height: 500px) {
+  .navContainer {
+    overflow: visible;
+    height:   auto;
+    padding:  0.75rem 1rem 1.25rem;
+    gap:      0.75rem;
+  }
+
+  .panelHeader {
+    padding: 0 0 0.5rem;
+
+    h2, h3 {
+      margin:     0;
+      text-align: left;
+    }
+  }
+
+  // Zit op mobiel in de vaste werkbalk
+  .navbarToggleButton { display: none; }
+
+  .closeButton {
+    position: static;
+    color:    $primary-dark;
+  }
+
+  .syncSection.withXySlidersVisible,
+  .syncSection.withXySlidersHidden { margin-top: 0; }
+
+  .downloadButton,
+  .shareButton {
+    color:            $neutral-white;
+    border-color:     $primary-cognac;
+    background-color: $primary-cognac;
+  }
+
+  .selectionStatus,
+  .selectionStatus.none { color: $neutral-darker; }
+
+  .buttonGroup {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .syncButton {
+    width:  44px;
+    height: 44px;
+  }
+}

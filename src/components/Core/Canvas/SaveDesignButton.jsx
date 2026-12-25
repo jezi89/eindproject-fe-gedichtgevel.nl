@@ -80,7 +80,7 @@ export function SaveDesignButton({poemData, canvasState, currentDesignId = null}
                 disabled={isDisabled}
                 title={buttonTitle}
             >
-                {isLoading ? '💾 Bezig...' : currentDesignId ? '💾 Bijwerken' : '💾 Opslaan'}
+                {isLoading ? 'Bezig...' : currentDesignId ? 'Bijwerken' : 'Opslaan'}
             </button>
 
             {showModal && (
@@ -104,13 +104,13 @@ export function SaveDesignButton({poemData, canvasState, currentDesignId = null}
 
                         {saveStatus === 'success' && (
                             <div className={styles.success}>
-                                ✓ Design succesvol opgeslagen!
+                                Design succesvol opgeslagen!
                             </div>
                         )}
 
                         {saveStatus === 'error' && (
                             <div className={styles.error}>
-                                ✗ Er ging iets mis. Probeer het opnieuw.
+                                Er ging iets mis. Probeer het opnieuw.
                             </div>
                         )}
 

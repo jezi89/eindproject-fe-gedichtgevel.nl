@@ -4,7 +4,6 @@ import styles from "../search/SearchResults.module.scss";
 import { useExpandablePoem } from "@/hooks/useExpandablePoem.js";
 import { useHeightCalculation } from "@/hooks/poem/useHeightCalculation.js";
 import { useFavorites } from "@/hooks/poem/useFavorites.js";
-import { useToast } from "@/context/ui/ToastContext.jsx";
 import {
   AddressDisplay,
   ExpandedContent,
@@ -21,10 +20,7 @@ import {
 } from "@/utils/animationVariants.js";
 
 import { getPoemDisplayProps } from "@/utils/poem/textFormatting.js";
-import {
-  calculateHiddenContent,
-  createExpandablePreview,
-} from "@/utils/shortPoemUtils.js";
+import { createExpandablePreview } from "@/utils/shortPoemUtils.js";
 import {
   calculateMinimumExpandedHeight,
   calculateStaggeredDelays,
@@ -41,21 +37,14 @@ export const PoemResultItem = memo(
     onPoemStateChange,
     preCalculatedHeight,
     canvasMode = false,
-    displayMode = "search",
     onLoadInCanvas,
     onNavigateToCanvas,
     onNavigateToRecording,
     onCollapseEvent,
-    showLabels = true,
   }) => {
     const contentContainerRef = useRef(null);
     const [, setSynchronizedHeight] = useState(null);
     const { isFavorite, toggleFavorite } = useFavorites();
-    const { addToast } = useToast();
-
-    const handleAuthorFavorite = () => {
-        addToast('Deze functie komt beschikbaar in versie 2.0', 'info');
-    };
 
     const expandablePreview = useMemo(() => {
       if (!poem || !poem.lines) {
@@ -92,12 +81,6 @@ export const PoemResultItem = memo(
         onCollapseEvent
       );
 
-    const hiddenContentInfo = useMemo(() => {
-      if (!poem || !expandablePreview) {
-        return {};
-      }
-      return calculateHiddenContent(poem, expandablePreview);
-    }, [poem, expandablePreview]);
 
     const minExpandedHeight = useMemo(() => {
       return calculateMinimumExpandedHeight(poem, window.innerWidth);
@@ -143,7 +126,6 @@ export const PoemResultItem = memo(
           styles={styles}
           isFavorite={isFavorite(poem)}
           onToggleFavorite={() => toggleFavorite(poem)}
-          onAuthorFavorite={handleAuthorFavorite}
         />
 
         <AddressDisplay
@@ -157,9 +139,6 @@ export const PoemResultItem = memo(
           {/* Stable preview section */}
           <PoemPreview
             previewLines={expandablePreview.previewLines}
-            hiddenContentInfo={hiddenContentInfo}
-            isExpandable={expandablePreview.isExpandable}
-            isExpanded={isExpanded}
             styles={styles}
           />
 
@@ -169,13 +148,12 @@ export const PoemResultItem = memo(
             animationPhase={animationPhase}
             canvasMode={canvasMode}
             canExpand={canExpand}
-            displayMode={displayMode}
+            lineCount={poem.lines.length}
             onLoadInCanvas={onLoadInCanvas}
             onNavigateToCanvas={() => onNavigateToCanvas?.(poem)}
             onNavigateToRecording={() => onNavigateToRecording?.(poem)}
             onToggle={handleIndividualToggle}
             styles={styles}
-            showLabels={showLabels}
           />
 
           {/* Expansion container */}
@@ -213,13 +191,11 @@ export const PoemResultItem = memo(
                   canvasMode={canvasMode}
                   animationPhase={animationPhase}
                   isSmallPoem={isSmallPoemValue}
-                  displayMode={displayMode}
                   onLoadInCanvas={onLoadInCanvas}
                   onNavigateToCanvas={() => onNavigateToCanvas?.(poem)}
                   onNavigateToRecording={() => onNavigateToRecording?.(poem)}
                   onToggle={handleIndividualToggle}
                   styles={styles}
-                  showLabels={showLabels}
                 />
               )}
             </motion.div>
@@ -236,14 +212,11 @@ export const PoemResultItem = memo(
                 isExpanded={false}
                 canExpand={false}
                 animationPhase={animationPhase}
-                displayMode={displayMode}
                 onLoadInCanvas={onLoadInCanvas}
                 onNavigateToCanvas={() => onNavigateToCanvas?.(poem)}
                 onNavigateToRecording={() => onNavigateToRecording?.(poem)}
                 onToggle={handleIndividualToggle}
                 styles={styles}
-                className={styles.nonExpandableActions}
-                showLabels={showLabels}
               />
             </motion.div>
           )}

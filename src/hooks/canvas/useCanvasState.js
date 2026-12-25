@@ -11,6 +11,22 @@ import { DEFAULT_PERSPECTIVE_CORNERS } from "../../components/Core/Canvas/Perspe
 import { IMAGE_QUALITY_MODE } from "../../utils/imageOptimization";
 
 import { useWindowSize } from "../useWindowSize.js";
+import { isMobileViewport } from "../../utils/viewport.js";
+
+// { x: 170 } is afgestemd op de standaardfoto op desktop; op een telefoon
+// duwt die offset het gedicht half buiten beeld.
+const DESKTOP_POEM_OFFSET = { x: 170, y: 0 };
+const DEFAULT_POEM_OFFSET = isMobileViewport()
+  ? { x: 0, y: 0 }
+  : DESKTOP_POEM_OFFSET;
+
+// Bestaande bezoekers hebben de oude standaard al in localStorage staan.
+const deserializePoemOffset = (item) => {
+  const offset = JSON.parse(item);
+  const isOldDefault =
+    offset?.x === DESKTOP_POEM_OFFSET.x && offset?.y === DESKTOP_POEM_OFFSET.y;
+  return isOldDefault ? DEFAULT_POEM_OFFSET : offset;
+};
 
 export function useCanvasState() {
   // Refs
@@ -25,13 +41,31 @@ export function useCanvasState() {
   // Drag-and-Drop State - PERSISTENT
   const [poemOffset, setPoemOffset] = usePersistedState(
     PERSISTED_KEYS.POEM_OFFSET,
-    { x: 170, y: 0 }
+    DEFAULT_POEM_OFFSET,
+    { deserialize: deserializePoemOffset }
   );
+  // Schaal en draaiing van het gedicht als geheel; komen uit de mobiele editor
+  const [poemScale, setPoemScale] = usePersistedState(
+    PERSISTED_KEYS.POEM_SCALE,
+    1
+  );
+  const [poemRotation, setPoemRotation] = usePersistedState(
+    PERSISTED_KEYS.POEM_ROTATION,
+    0
+  );
+  // Geopende plek op de foto, tot die op dit canvas is toegepast
+  const [pendingPlacement, setPendingPlacement] = useState(null);
+  const getPlacementRef = useRef(null);
+  const [paintStyle, setPaintStyle] = useState(null);
+
   // moveMode should always start as "edit" - do NOT persist to avoid mode confusion
   const [moveMode, setMoveMode] = useState("edit");
 
   // UI State
-  const [viewportDragEnabled, setViewportDragEnabled] = useState(false);
+  // Op mobiel is slepen de natuurlijke manier om een lang gedicht te bekijken
+  const [viewportDragEnabled, setViewportDragEnabled] = useState(() =>
+    isMobileViewport()
+  );
   const [lineOverrides, setLineOverrides] = usePersistedState(
     PERSISTED_KEYS.LINE_OVERRIDES,
     {}
@@ -318,6 +352,15 @@ export function useCanvasState() {
     setPerspCorners,
     poemOffset,
     setPoemOffset,
+    poemScale,
+    setPoemScale,
+    poemRotation,
+    setPoemRotation,
+    pendingPlacement,
+    setPendingPlacement,
+    getPlacementRef,
+    paintStyle,
+    setPaintStyle,
     moveMode,
     setMoveMode,
     userHasAdjusted,

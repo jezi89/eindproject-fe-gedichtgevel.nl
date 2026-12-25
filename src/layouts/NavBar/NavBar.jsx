@@ -7,6 +7,7 @@
  * @module layouts/NavBar/NavBar
  */
 
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import {useEffect, useRef, useState} from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import {MainNavLink} from "./MainNavLink.jsx";
@@ -112,7 +113,7 @@ export function NavBar({isOverlayOpen, onOverlayClose}) {
               onClick={onOverlayClose}
               aria-label="Sluit navigatie"
             >
-              ✕
+              <Icon name="close" />
             </button>
           )}
 
@@ -149,7 +150,7 @@ export function NavBar({isOverlayOpen, onOverlayClose}) {
                 >
                   Meer{" "}
                   <span className={styles.arrow} aria-hidden="true">
-                    ▼
+                    <Icon name="chevron" />
                   </span>
                 </button>
                 <div

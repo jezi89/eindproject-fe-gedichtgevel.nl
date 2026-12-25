@@ -1,3 +1,4 @@
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import styles from './SearchResults.module.scss';
 
 import { useToast } from '@/context/ui/ToastContext';
@@ -6,19 +7,21 @@ import { useToast } from '@/context/ui/ToastContext';
 export const ResultsOverview = ({resultCount, variant = 'circle'}) => {
     const { addToast } = useToast();
 
-    // simple variant: just a count and label, for DesignPage
-    if (variant === 'simple') {
-        return (
-            <div className={styles.resultsOverviewSimple}>
-                <span className={styles.simpleCount}>{resultCount}</span>
-                <span className={styles.simpleLabel}>
-                    {resultCount === 1 ? 'gedicht gevonden' : 'gedichten gevonden'}
-                </span>
-            </div>
-        );
-    }
+    // Alleen het aantal: voor de DesignPage, en overal op telefoons
+    const simple = (
+        <div className={styles.resultsOverviewSimple}>
+            <span className={styles.simpleCount}>{resultCount}</span>
+            <span className={styles.simpleLabel}>
+                {resultCount === 1 ? 'gedicht gevonden' : 'gedichten gevonden'}
+            </span>
+        </div>
+    );
+
+    if (variant === 'simple') return simple;
 
     return (
+        <>
+        <div className={styles.overviewMobile}>{simple}</div>
         <div className={styles.resultsOverview}>
             <div className={styles.overviewCircle}>
                 <div className={styles.overviewContent}>
@@ -29,7 +32,7 @@ export const ResultsOverview = ({resultCount, variant = 'circle'}) => {
                             onClick={() => addToast('Deze functie komt beschikbaar in versie 2.0', 'info')}
                             style={{cursor: 'pointer'}}
                         >
-                            ♡
+                            <Icon name="star" />
                         </div>
                     </div>
                     <div className={styles.overviewBottomHalf}>
@@ -39,6 +42,6 @@ export const ResultsOverview = ({resultCount, variant = 'circle'}) => {
                 </div>
             </div>
         </div>
+        </>
     );
 };
-

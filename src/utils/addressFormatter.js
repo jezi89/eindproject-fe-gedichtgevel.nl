@@ -12,6 +12,9 @@
 export function formatAddressForDisplay(address) {
     if (!address || typeof address !== 'string') return '';
 
+    // Zonder adres staan er kale coördinaten in dit veld; de kaartlink zegt genoeg
+    if (/^\s*co[öo]rdinaten/i.test(address)) return '';
+
     // Remove Dutch postcodes (1234 AB format)
     let formatted = address.replace(/\b\d{4}\s*[A-Z]{2}\b/gi, '');
 

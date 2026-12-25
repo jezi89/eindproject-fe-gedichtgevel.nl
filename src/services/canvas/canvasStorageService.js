@@ -7,6 +7,31 @@
 
 import {supabase} from '../supabase/supabase';
 import {serializeCanvasState} from './canvasStateSerializer';
+import {getPrivatePhotoUrls} from '../supabase/storageService';
+
+/** Een link naar een besloten foto verloopt; bewaar alleen het pad. */
+function withoutTemporaryUrl(photo) {
+    return photo?.storagePath ? {...photo, url: null, thumbnail: null} : photo;
+}
+
+/** Vult bij ontwerpen met een eigen foto een verse, tijdelijke link in. */
+async function withPhotoUrls(designs) {
+    const getPath = (design) => design.design_settings?.backgroundImage?.storagePath;
+    const urls = await getPrivatePhotoUrls([...new Set(designs.map(getPath).filter(Boolean))]);
+    return designs.map((design) => {
+        const url = urls.get(getPath(design));
+        if (!url) return design;
+        return {
+            ...design,
+            background_url: url,
+            thumbnail_url: url,
+            design_settings: {
+                ...design.design_settings,
+                backgroundImage: {...design.design_settings.backgroundImage, url, thumbnail: url},
+            },
+        };
+    });
+}
 
 /**
  * Save or update a canvas design
@@ -25,14 +50,16 @@ export async function saveDesign(userId, poemData, canvasState, title = null, de
 
         // Step 2: Serialize canvas state
         const designSettings = serializeCanvasState(canvasState, poemData);
+        const background = withoutTemporaryUrl(designSettings.backgroundImage);
+        designSettings.backgroundImage = background;
 
         // Step 3: Prepare design data
         const designData = {
             user_id: userId,
             poem_id: poemId,
             title: title || poemData.title || 'Untitled Design',
-            background_url: canvasState.backgroundImage?.url || null,
-            thumbnail_url: canvasState.backgroundImage?.thumbnail || null,
+            background_url: background?.url || null,
+            thumbnail_url: background?.thumbnail || null,
             design_settings: designSettings,
             updated_at: new Date().toISOString()
         };
@@ -175,10 +202,12 @@ export async function loadDesign(designId, userId = null) {
             throw error;
         }
 
+        const [design] = await withPhotoUrls([data]);
+
         return {
             success: true,
             data: {
-                ...data,
+                ...design,
                 poem: {
                     ...data.poem,
                     lines: data.poem.content.split('\n')
@@ -247,7 +276,7 @@ export async function listUserDesigns(userId, options = {}) {
 
         return {
             success: true,
-            data: data || [],
+            data: await withPhotoUrls(data || []),
             count: count || 0
         };
 

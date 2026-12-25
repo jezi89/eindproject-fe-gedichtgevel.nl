@@ -10,7 +10,6 @@
  * @param {boolean} [props.canvasMode] - Whether the component is in canvas mode.
  * @param {string} props.animationPhase - Animation phase (e.g., 'collapsing', 'expanding').
  * @param {boolean} [props.isSmallPoem=false] - Whether the poem is considered small (affects animation style).
- * @param {string} [props.displayMode='search'] - Display mode for the component.
  * @param {Function} [props.onLoadInCanvas] - Handler for loading in canvas.
  * @param {Function} props.onNavigateToCanvas - Handler for navigating to canvas.
  * @param {Function} [props.onNavigateToRecording] - Handler for navigating to recording.
@@ -29,13 +28,11 @@ export const ExpandedContent = memo(({
                                          canvasMode = false,
                                          animationPhase,
                                          isSmallPoem = false,
-                                         displayMode = 'search',
                                          onLoadInCanvas,
                                          onNavigateToCanvas,
                                          onNavigateToRecording,
                                          onToggle,
-                                         styles,
-                                         showLabels = true
+                                         styles
                                      }) => {
     return (
         <motion.div
@@ -97,38 +94,17 @@ export const ExpandedContent = memo(({
                 ))
             )}
 
-            {/* Visual separator - elegant end marker */}
-            <motion.div
-                className={styles.poemSeparator}
-                initial={{opacity: 0, y: 10}}
-                animate={{
-                    opacity: animationPhase === 'collapsing' ? 0 : 1,
-                    y: animationPhase === 'collapsing' ? 10 : 0
-                }}
-                transition={{
-                    duration: isSmallPoem ? 0.3 : 0.4,
-                    ease: [0.4, 0.0, 0.2, 1],
-                    delay: isSmallPoem ? 0.2 : 0.3
-                }}
-            >
-                <span className={styles.separatorDingbat}>❚</span>
-                <span className={styles.separatorDingbat}>❚</span>
-                <span className={styles.separatorDingbat}>❚</span>
-            </motion.div>
-
             <PoemActionButtons
                 canvasMode={canvasMode}
                 isExpanded={true}
                 canExpand={true}
                 animationPhase={animationPhase}
                 hiddenLinesLength={hiddenLines.length}
-                displayMode={displayMode}
                 onLoadInCanvas={onLoadInCanvas}
                 onNavigateToCanvas={onNavigateToCanvas}
                 onNavigateToRecording={onNavigateToRecording}
                 onToggle={onToggle}
                 styles={styles}
-                showLabels={showLabels}
             />
         </motion.div>
     );

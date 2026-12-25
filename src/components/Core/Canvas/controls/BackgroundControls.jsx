@@ -1,5 +1,6 @@
 // src/components/Core/Canvas/components/controls/BackgroundControls.jsx
 
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React, {useState} from "react";
 import styles from "../CanvasControls.module.scss";
 import {
@@ -48,13 +49,13 @@ export default function BackgroundControls({
           className={styles.sectionHeader}
           onClick={() => setBackgroundSectionOpen(!backgroundSectionOpen)}
         >
-          <h3>🖼️ Achtergrond</h3>
+          <h3>Achtergrond</h3>
           <span
             className={`${styles.sectionToggle} ${
               !backgroundSectionOpen ? styles.collapsed : ""
             }`}
           >
-            ▼
+            <Icon name="chevron" />
           </span>
         </button>
 
@@ -68,7 +69,7 @@ export default function BackgroundControls({
             onClick={onOpenPhotoGrid}
             className={styles.chooseBackgroundButton}
           >
-            🖼️ Kies achtergrond
+            Kies achtergrond
           </button>
 
           {/* Geo-fotobron kiezen: Wikimedia Commons (gratis, hi-res) of Flickr */}
@@ -83,7 +84,7 @@ export default function BackgroundControls({
                   aria-pressed={photoSource === "commons"}
                   title="Wikimedia Commons: gratis, hoge resolutie, correcte licenties"
                 >
-                  🏛️ Commons
+                  Commons
                 </button>
                 <button
                   type="button"
@@ -92,7 +93,7 @@ export default function BackgroundControls({
                   aria-pressed={photoSource === "flickr"}
                   title="Flickr: gratis account, max 1024px"
                 >
-                  📸 Flickr
+                  Flickr
                 </button>
               </div>
             </div>
@@ -143,7 +144,7 @@ export default function BackgroundControls({
                 }
               }}
             >
-              {isFreeSearchVisible ? "← Terug" : "Vrij zoeken"}
+              {isFreeSearchVisible ? "Terug" : "Vrij zoeken"}
             </button>
             <div className={styles.resetButtonContainer}>
               <button
@@ -163,7 +164,7 @@ export default function BackgroundControls({
                   className={styles.timerIndicator}
                   title="Hover freeze active (5 seconds)"
                 >
-                  🚫
+                  <Icon name="pause" />
                 </div>
               )}
             </div>
@@ -222,18 +223,18 @@ export default function BackgroundControls({
                 disabled={isLoading || !query.trim()}
                 className={styles.searchButtonLarge}
               >
-                {isLoading ? "Zoeken..." : "🔍 Zoek achtergrond"}
+                {isLoading ? "Zoeken..." : "Zoek achtergrond"}
               </button>
 
               {/* Info text */}
               <p className={styles.searchInfo}>
                 {useCustomTerm
-                  ? `💡 Zoekt naar exact wat je invoert ${
+                  ? `Zoekt naar exact wat je invoert ${
                       user && usePremiumSearch ? "(via Flickr)" : "(via Pexels)"
                     }`
                   : user && usePremiumSearch
-                  ? `💡 Zoekt automatisch naar gevels in de opgegeven stad (via Flickr)`
-                  : `💡 Zoekt automatisch naar facades in de opgegeven stad (via Pexels - Engels voor betere resultaten)`}
+                  ? `Zoekt automatisch naar gevels in de opgegeven stad (via Flickr)`
+                  : `Zoekt automatisch naar facades in de opgegeven stad (via Pexels - Engels voor betere resultaten)`}
               </p>
             </div>
           )}

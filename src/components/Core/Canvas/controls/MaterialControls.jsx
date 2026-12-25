@@ -1,3 +1,4 @@
+import {Icon} from '@/components/ui/Icon/Icon.jsx';
 import React from 'react';
 import styles from '../CanvasControls.module.scss';
 
@@ -43,8 +44,8 @@ export default function MaterialControls({
                 onClick={toggle}
                 aria-expanded={isOpen}
             >
-                <h3>🧱 Materiaal & Achtergrond</h3>
-                <span className={styles.arrow}>{isOpen ? '▼' : '▶'}</span>
+                <h3>Materiaal & Achtergrond</h3>
+                <span className={styles.arrow}><Icon name="chevron" rotate={isOpen ? 0 : -90} /></span>
             </button>
 
             {isOpen && (

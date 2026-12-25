@@ -128,53 +128,115 @@
   left: 16px;
 }
 
-// Mobile Cycle Button
-.mobileCycleButton {
-  position:         absolute;
-  z-index:          100; // Above everything
-  top:              12px;
-  right:            50%;
-  transform:        translateX(50%); // Center it or put it in a corner?
-  // Panels are fixed.
-  // If Nav Panel is open (right), and Controls (left).
-  // On Mobile, effectively one is open at a time (per my logic).
-  // Let's float it top-right.
-  right:            16px; 
-  left:             auto;
-  transform:        none;
-  
-  display:          flex;
-  align-items:      center;
-  justify-content:  center;
-  width:            48px;
-  height:           48px;
-  font-size:        1.5rem;
-  
-  color:            vars.$canvas-control-text;
-  background-color: vars.$accent-gold; // Prominent
-  border:           2px solid vars.$neutral-white;
-  border-radius:    50%;
-  box-shadow:       0 4px 12px rgba(0,0,0,0.3);
-  cursor:           pointer;
-  transition:       all 0.2s ease;
+// Mobiel: panelen zijn bottom sheets, zodat je het gedicht ziet veranderen
+// terwijl je aan een slider trekt.
+$toolbar-height: 56px;
 
-  &:active {
-    transform: scale(0.95);
+.mobileToolbar {
+  position:         fixed;
+  z-index:          20; // Boven de sheets
+  right:            0;
+  bottom:           0;
+  left:             0;
+  display:          flex;
+  padding-bottom:   env(safe-area-inset-bottom);
+  border-top:       1px solid vars.$canvas-control-border;
+  // Niet volledig dekkend: sommige browsers tekenen een canvas verkeerd onder
+  // een dekkende balk (strook bovenin)
+  background-color: rgba(vars.$neutral-cream, 0.98);
+}
+
+.mobileToolbarButton {
+  font-family:      vars.$font-family-section-heading;
+  font-size:        1rem;
+  font-weight:      vars.$font-weight-semibold;
+  flex:             1 1 auto;
+  min-height:       $toolbar-height;
+  padding:          0 0.75rem;
+  cursor:           pointer;
+  color:            vars.$primary-dark;
+  border:           none;
+  background-color: transparent;
+
+  &[aria-expanded="true"] {
+    color:            vars.$neutral-white;
+    background-color: vars.$primary-cognac;
   }
 }
 
-// Mobile Responsive Overrides
-@include mixins.respond-to("mobile") {
-  .controlsPanel {
-    width: 100%; // Full width on mobile for better usability
-    border-right: none;
-    max-width: none;
+.mobile {
+  .controlsPanel,
+  .navPanel {
+    top:            auto;
+    right:          0;
+    bottom:         calc(#{$toolbar-height} + env(safe-area-inset-bottom));
+    left:           0;
+    width:          100%;
+    height:         auto;
+    max-height:     46vh;
+    max-height:     46dvh;
+    overflow-x:     hidden;
+    overflow-y:     auto;
+    border:         none;
+    border-radius:  12px 12px 0 0;
+    box-shadow:     0 -4px 16px rgba(0, 0, 0, 0.3);
+    overscroll-behavior: contain;
   }
 
+  .controlsPanel.collapsed,
+  .navPanel.collapsed {
+    // visibility haalt de knoppen ook uit de tab-volgorde
+    visibility: hidden;
+    transform:  translateY(calc(100% + #{$toolbar-height}));
+    transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0.35s;
+  }
+
+  // Trefvlakken en leesbaarheid in beide panelen
+  .controlsPanel,
   .navPanel {
-    width: 140px; // Slightly wider than desktop
-    // mobile scrollbar
-    overflow-y: auto; 
-    overflow-x: hidden;
+    button,
+    select {
+      font-size:  1rem; // < 16px laat iOS inzoomen bij focus
+      min-height: 44px;
+    }
+
+    button { min-width: 44px; }
+
+    label,
+    span,
+    em,
+    div { font-size: max(0.875rem, 1em); }
+
+    input[type="range"] { min-height: 44px; }
+
+    input[type="checkbox"] {
+      width:  24px;
+      height: 24px;
+    }
+  }
+
+  // Liggende telefoon: sheet aan de zijkant in plaats van onder
+  @media (orientation: landscape) {
+    .controlsPanel,
+    .navPanel {
+      top:           0;
+      left:          auto;
+      width:         min(340px, 50vw);
+      max-height:    none;
+      border-radius: 0;
+    }
+
+    .controlsPanel.collapsed,
+    .navPanel.collapsed { transform: translateX(100%); }
+
+    .controlsPanel,
+    .navPanel { bottom: calc(45px + env(safe-area-inset-bottom)); }
+
+    .mobileToolbarButton { min-height: 44px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .controlsPanel,
+    .navPanel { transition: none; }
   }
 }

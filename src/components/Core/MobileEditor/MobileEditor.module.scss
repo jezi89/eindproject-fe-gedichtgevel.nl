@@ -1,0 +1,365 @@
+@use "@/styles/variables" as *;
+
+.editor {
+  display:        flex;
+  flex-direction: column;
+  width:          100%;
+  height:         100%;
+  background:     $secondary-dark;
+  color:          $neutral-cream;
+  font-family:    $font-family-body;
+  overscroll-behavior: none;
+}
+
+.editor button {
+  font-family: $font-family-body;
+  font-size:   1rem;
+  cursor:      pointer;
+
+  &:focus-visible {
+    outline:        2px solid $accent-gold;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor:  default;
+  }
+}
+
+// Bovenbalk
+.topBar {
+  display:     flex;
+  align-items: center;
+  flex:        none;
+  padding:     env(safe-area-inset-top) 4px 0;
+}
+
+.poemTitle {
+  flex:          1;
+  min-width:     0;
+  margin:        0;
+  overflow:      hidden;
+  font-family:   $font-family-title;
+  font-size:     1.125rem;
+  font-weight:   $font-weight-regular;
+  line-height:   48px;
+  text-align:    center;
+  text-overflow: ellipsis;
+  white-space:   nowrap;
+  color:         $neutral-cream;
+}
+
+.iconButton {
+  display:         grid;
+  place-items:     center;
+  width:           48px;
+  height:          48px;
+  padding:         0;
+  border:          0;
+  background:      none;
+  color:           inherit;
+
+  svg {
+    width:  24px;
+    height: 24px;
+  }
+}
+
+// Foto met gedicht
+.space {
+  display:         flex;
+  flex:            1;
+  align-items:     center;
+  justify-content: center;
+  min-height:      0;
+  position:        relative;
+}
+
+.frame {
+  position:     absolute;
+  touch-action: none;
+  user-select:  none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  &:focus-visible {
+    outline: 2px solid $accent-gold;
+  }
+
+  canvas {
+    display: block;
+  }
+}
+
+.status {
+  max-width:  18rem;
+  margin:     0;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.outline {
+  position:       absolute;
+  inset:          0;
+  overflow:       visible;
+  pointer-events: none;
+
+  polygon {
+    fill:         none;
+    stroke:       $neutral-white;
+    stroke-width: 1.5;
+    filter:       drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+  }
+}
+
+.handle {
+  position:     absolute;
+  top:          -28px;
+  left:         -28px;
+  width:        56px;
+  height:       56px;
+  padding:      0;
+  border:       0;
+  background:   none;
+  touch-action: none;
+
+  &::after {
+    content:       "";
+    display:       block;
+    width:         22px;
+    height:        22px;
+    margin:        auto;
+    border:        3px solid $neutral-white;
+    border-radius: 50%;
+    background:    rgba($primary-flame, 0.55);
+    box-shadow:    0 0 4px rgba(0, 0, 0, 0.7);
+  }
+}
+
+// Bediening
+.panel {
+  display:        flex;
+  flex:           none;
+  flex-direction: column;
+  gap:            12px;
+  padding:        14px 16px;
+}
+
+.hint,
+.error {
+  margin:      0;
+  font-size:   0.9375rem;
+  line-height: 1.45;
+
+  a {
+    color:                 inherit;
+    text-decoration:       underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.error {
+  color: #ffb4a0;
+}
+
+.actions {
+  display: flex;
+  gap:     10px;
+
+  button {
+    flex: 1;
+  }
+}
+
+.button,
+.primaryButton,
+.wideButton {
+  min-height:    48px;
+  padding:       0 12px;
+  border:        1px solid $secondary-carribean-current;
+  border-radius: 4px;
+  background:    none;
+  color:         $neutral-cream;
+}
+
+.primaryButton {
+  border-color: $primary-cognac;
+  background:   $primary-cognac;
+}
+
+.walls,
+.fonts {
+  display:         flex;
+  gap:             8px;
+  margin:          0 -16px;
+  padding:         2px 16px;
+  overflow-x:      auto;
+  list-style:      none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.wall {
+  display:    block;
+  width:      64px;
+  height:     80px;
+  padding:    0;
+  border:     0;
+  background: $secondary-muted;
+
+  img {
+    display:    block;
+    width:      100%;
+    height:     100%;
+    object-fit: cover;
+  }
+
+  &[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px $secondary-dark, 0 0 0 4px $primary-flame;
+  }
+}
+
+.walls {
+  padding-block: 4px;
+}
+
+.editor .font {
+  flex:        none;
+  min-height:  48px;
+  padding:     0 10px;
+  border:      0;
+  border-bottom: 2px solid transparent;
+  background:  none;
+  color:       inherit;
+  font-size:   1.25rem;
+  white-space: nowrap;
+
+  &[aria-pressed="true"] {
+    border-color: $primary-flame;
+  }
+}
+
+.colors {
+  display:         flex;
+  justify-content: space-between;
+}
+
+.color {
+  display:     grid;
+  place-items: center;
+  width:       48px;
+  height:      48px;
+  padding:     0;
+  border:      0;
+  background:  none;
+
+  &::after {
+    content:       "";
+    width:         34px;
+    height:        34px;
+    border:        1px solid rgba($neutral-cream, 0.5);
+    border-radius: 50%;
+    background:    var(--paint);
+  }
+
+  &[aria-pressed="true"]::after {
+    box-shadow: 0 0 0 3px $secondary-dark, 0 0 0 5px $primary-flame;
+  }
+}
+
+.paints {
+  display:       flex;
+  border:        1px solid $secondary-carribean-current;
+  border-radius: 4px;
+}
+
+.paint {
+  flex:       1;
+  min-height: 44px;
+  border:     0;
+  background: none;
+  color:      inherit;
+
+  & + & {
+    border-left: 1px solid $secondary-carribean-current;
+  }
+
+  &[aria-pressed="true"] {
+    background: $secondary-carribean-current;
+  }
+}
+
+.links {
+  display:         flex;
+  flex-wrap:       wrap;
+  column-gap:      20px;
+  justify-content: space-between;
+  margin-block:    -6px;
+}
+
+.link {
+  min-height:            44px;
+  padding:               0;
+  border:                0;
+  background:            none;
+  color:                 inherit;
+  text-decoration:       underline;
+  text-underline-offset: 4px;
+}
+
+// Stappen
+.steps {
+  display:        flex;
+  flex:           none;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top:     1px solid $secondary-muted;
+}
+
+.step {
+  flex:       1;
+  min-height: 52px;
+  border:     0;
+  border-top: 3px solid transparent;
+  background: none;
+  color:      inherit;
+
+  &[aria-current] {
+    border-color: $primary-flame;
+    font-weight:  $font-weight-bold;
+  }
+}
+
+// Korte telefoon: zo veel mogelijk ruimte voor de foto
+@media (max-height: 660px) {
+  .panel {
+    gap:           6px;
+    padding-block: 8px;
+  }
+}
+
+// Liggende telefoon: bediening naast de foto in plaats van eronder
+@media (orientation: landscape) and (max-height: 500px) {
+  .editor {
+    display:               grid;
+    grid-template-columns: 1fr minmax(300px, 40%);
+    grid-template-rows:    auto 1fr auto;
+  }
+
+  .space {
+    grid-row: 1 / -1;
+  }
+
+  .topBar,
+  .panel,
+  .steps {
+    grid-column: 2;
+  }
+
+  .panel {
+    overflow-y: auto;
+  }
+}

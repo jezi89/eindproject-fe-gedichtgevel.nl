@@ -6,13 +6,10 @@
 
 import {memo} from 'react';
 import {motion} from 'framer-motion';
-import {hiddenIndicatorVariants, poemLineVariants} from '@/utils/animationVariants';
+import {poemLineVariants} from '@/utils/animationVariants';
 
 export const PoemPreview = memo(({
                                      previewLines = [],
-                                     hiddenContentInfo = {},
-                                     isExpandable = false,
-                                     isExpanded = false,
                                      styles
                                  }) => {
 
@@ -29,18 +26,6 @@ export const PoemPreview = memo(({
                     {line || '\u00A0'}
                 </motion.p>
             ))}
-
-            {/* Hidden content indicator - only shown in collapsed preview state */}
-            {isExpandable && hiddenContentInfo.displayText && !isExpanded && (
-                <motion.div
-                    className={styles.hiddenContentIndicator}
-                    initial={hiddenIndicatorVariants.initial}
-                    animate={hiddenIndicatorVariants.animate}
-                    transition={hiddenIndicatorVariants.transition}
-                >
-                    {hiddenContentInfo.displayText}
-                </motion.div>
-            )}
         </div>
     );
 });
