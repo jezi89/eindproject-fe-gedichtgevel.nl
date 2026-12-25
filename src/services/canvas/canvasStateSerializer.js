@@ -71,6 +71,9 @@ export function serializeCanvasState(canvasState, poemData = null) {
                 fontFamily: canvasState.currentFontFamily ?? 'Lato'
             },
 
+            // Gekozen regels, null = het hele gedicht. Zie utils/canvas/poemSelection.js
+            poemSelection: canvasState.poemSelection ?? null,
+
             // Per-line overrides
             lineOverrides: canvasState.lineOverrides ?? {},
 
@@ -137,7 +140,8 @@ export function serializeCanvasState(canvasState, poemData = null) {
             poemReference: poemData ? {
                 title: poemData.title,
                 author: poemData.author,
-                lineCount: poemData.lines?.length ?? 0
+                lineCount: poemData.lines?.length ?? 0,
+                lines: poemData.lines ?? null
             } : null
         };
 
@@ -184,6 +188,7 @@ export function deserializeCanvasState(designSettings) {
             placement: designSettings.placement ?? null,
             editor: designSettings.editor ?? 'desktop',
             paintStyle: designSettings.paintStyle ?? null,
+            poemSelection: designSettings.poemSelection ?? null,
 
             // Background
             backgroundImage: designSettings.backgroundImage || null,

@@ -858,6 +858,7 @@ export function CanvasContent({
 
         {/* Node 5: PoemContent (Contains Text Lines) */}
         <pixiContainer ref={contentRef} label="PoemContent">
+          {currentPoem.showTitle !== false && (
           <PoemTitle
             title={currentPoem.title}
             x={lineOverrides[-2]?.xOffset || 0}
@@ -879,7 +880,9 @@ export function CanvasContent({
             textEffectMode={textEffectMode}
             textEffectParams={textEffectParams}
           />
+          )}
 
+          {currentPoem.showAuthor !== false && (
           <PoemAuthor
             author={currentPoem.author}
             x={lineOverrides[-1]?.xOffset || 0}
@@ -903,6 +906,7 @@ export function CanvasContent({
             textEffectMode={textEffectMode}
             textEffectParams={textEffectParams}
           />
+          )}
 
           {currentPoem.lines.map((line, index) => {
             const xOffset = lineOverrides[index]?.xOffset || 0;
