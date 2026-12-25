@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "functions": {
+    "api/proposal.js": {
+      "includeFiles": "shared/fonts/*.ttf",
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {"path": "/api/cleanup", "schedule": "17 3 * * *"}
+  ],
+  "rewrites": [
+    {"source": "/((?!api/|assets/|beeld/|textures/|walls/).*)", "destination": "/index.html"}
+  ]
+}

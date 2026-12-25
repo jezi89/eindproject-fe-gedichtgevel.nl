@@ -104,7 +104,6 @@ TESTING_COVERAGE.md
 migrate-scss.js
 pnpm-workspace.yaml
 lint-output.txt
-vercel.json
 
 # Cleanup scripts (alleen lokaal gebruiken)
 cleanup-git-history.ps1
