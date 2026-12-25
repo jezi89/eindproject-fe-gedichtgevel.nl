@@ -4,6 +4,7 @@ import {createWallPaintRenderer} from '@/services/canvas/wallPaintRenderer.js';
 import {loadDraft, saveDraft} from '@/services/canvas/mobileDraftService.js';
 import {BASE_LAYOUT, COLORS, FONTS, PAINTS, WALLS} from '@/data/canvas/mobileEditorOptions.js';
 import {boxCorners, createProjector, getDefaultCorners, toFractions, toPixels, toSimilarity} from '@/utils/canvas/photoPlacement.js';
+import {RELIEF_MATERIALS} from '@/data/canvas/relief.js';
 import {calculateOptimalImageRequest} from '@/utils/imageOptimization.js';
 
 const [LIGHT, DARK] = COLORS.map((color) => color.value);
@@ -20,13 +21,15 @@ function getPhotoUrl(photo) {
 }
 
 /** Beginstand: een geopend ontwerp gaat voor een concept, anders een standaardmuur. */
-function getInitialDesign(poem, saved, fonts) {
+function getInitialDesign({poem, saved, fonts, walls, baseLayout, draftKey}) {
     const empty = {
-        photo: WALLS[0],
+        photo: walls[0],
         font: fonts[0],
         color: null,
         paint: 'vers',
-        layout: BASE_LAYOUT,
+        letters: 'verf', // of een materiaal uit RELIEF_MATERIALS
+        light: 'links',
+        layout: baseLayout,
         placement: null,
     };
 
@@ -42,7 +45,7 @@ function getInitialDesign(poem, saved, fonts) {
         };
     }
 
-    const draft = loadDraft();
+    const draft = loadDraft(draftKey);
     if (!draft?.photo) return empty;
     // Bij een ander gedicht blijven muur en stijl staan, de plek begint opnieuw
     const isSamePoem = draft.poemKey === getPoemKey(poem);
@@ -59,8 +62,10 @@ function getInitialDesign(poem, saved, fonts) {
  * Houdt het ontwerp van de mobiele editor bij en stuurt de renderer aan.
  * `placement` ({box, corners}) staat los van de schermmaat, zie photoPlacement.js.
  */
-export function useMobileDesign({poem, savedState, hostRef, availableFonts = FONTS}) {
-    const [design, setDesign] = useState(() => getInitialDesign(poem, savedState, availableFonts));
+export function useMobileDesign({poem, savedState, hostRef, availableFonts = FONTS, walls = WALLS, baseLayout = BASE_LAYOUT, draftKey}) {
+    const [design, setDesign] = useState(() => getInitialDesign({
+        poem, saved: savedState, fonts: availableFonts, walls, baseLayout, draftKey,
+    }));
     const [renderer, setRenderer] = useState(null);
     const [generation, setGeneration] = useState(0);
     const [photoInfo, setPhotoInfo] = useState(null);
@@ -70,7 +75,7 @@ export function useMobileDesign({poem, savedState, hostRef, availableFonts = FON
     const loadFontRef = useRef(loadFont);
     loadFontRef.current = loadFont;
 
-    const {photo, font, layout, placement, paint} = design;
+    const {photo, font, layout, placement, paint, letters, light} = design;
     const photoUrl = getPhotoUrl(photo);
     const color = design.color ?? (photoInfo?.luminance > 0.55 ? DARK : LIGHT);
 
@@ -159,18 +164,20 @@ export function useMobileDesign({poem, savedState, hostRef, availableFonts = FON
         if (renderer && corners && box) renderer.setCorners(corners);
     }, [renderer, corners, box]);
 
+    // Tijdens het slepen staan 3D-letters er even als platte verf in hun eigen tint
+    const flatTone = RELIEF_MATERIALS[letters]?.tones[2];
     useEffect(() => {
-        renderer?.setPaint(color, paint);
-    }, [renderer, color, paint]);
+        renderer?.setPaint(flatTone ?? color, flatTone ? 'vers' : paint);
+    }, [renderer, color, paint, flatTone]);
 
     useEffect(() => {
         if (!placement) return;
         const timer = setTimeout(() => {
             const {photo: draftPhoto, ...rest} = design;
-            saveDraft({poemKey: getPoemKey(poem), photo: draftPhoto, design: rest});
+            saveDraft({poemKey: getPoemKey(poem), photo: draftPhoto, design: rest}, draftKey);
         }, 400);
         return () => clearTimeout(timer);
-    }, [design, placement, poem]);
+    }, [design, placement, poem, draftKey]);
 
     const setCorners = useCallback((next) => {
         setDesign((prev) => ({...prev, placement: {...prev.placement, corners: next}}));
@@ -178,9 +185,11 @@ export function useMobileDesign({poem, savedState, hostRef, availableFonts = FON
 
     /** Nieuwe muur, dus de oude plek zegt niets meer. */
     const setPhoto = useCallback((next) => {
+        // Dezelfde muur nog eens: er valt niets te laden, dus ook niets te wissen
+        if (getPhotoUrl(next) === photoUrl) return;
         setPhotoInfo(null);
         update({photo: next, placement: null});
-    }, [update]);
+    }, [update, photoUrl]);
 
     const resetCorners = useCallback(() => {
         if (box && photoInfo) setCorners(getDefaultCorners(box, photoInfo));
@@ -190,7 +199,7 @@ export function useMobileDesign({poem, savedState, hostRef, availableFonts = FON
         || Boolean(toSimilarity(placement.box, toPixels(placement.corners, photoInfo)));
 
     return {
-        renderer, status, photoInfo, box, corners, color, font, paint, photo, isFlat,
+        renderer, status, photoInfo, box, corners, color, font, paint, photo, isFlat, letters, light, layout,
         setCorners, setPhoto, resetCorners, update,
         fonts: availableFonts.includes(font) ? availableFonts : [font, ...availableFonts],
 

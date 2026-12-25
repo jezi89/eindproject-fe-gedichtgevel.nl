@@ -1,0 +1,5 @@
+Lettertypen van Google Fonts, vrij te gebruiken, ook op drukwerk.
+
+Arvo, Bebas Neue, EB Garamond en Pacifico: SIL Open Font License 1.1
+Special Elite: Apache License 2.0
+https://github.com/google/fonts

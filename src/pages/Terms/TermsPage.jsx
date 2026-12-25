@@ -53,7 +53,7 @@ export function TermsPage() {
           <li>Respecteer de auteursrechten van dichters</li>
           <li>
             Commercieel gebruik is niet toegestaan zonder toestemming. Voor een
-            besteld muurvoorstel gelden de voorwaarden hieronder.
+            besteld muurvoorstel of een poster gelden de voorwaarden hieronder.
           </li>
         </ul>
       </section>
@@ -93,12 +93,47 @@ export function TermsPage() {
         </ul>
       </section>
 
+      <section className="terms-section" id="poster">
+        <h2>Poster kopen</h2>
+        <p>
+          <strong>Concept.</strong> Bestellen staat nog in de testfase. Er wordt
+          geen echt geld afgeschreven en niets gedrukt.
+        </p>
+        <ul>
+          <li>
+            Je koopt een poster van 40 bij 60 cm op mat papier, zonder lijst. De
+            prijs is inclusief btw en verzending in Nederland en België.
+          </li>
+          <li>
+            Je poster wordt speciaal voor jou gemaakt, van jouw foto en jouw
+            gedicht. Daarom heb je geen bedenktijd en kun je de bestelling niet
+            herroepen.
+          </li>
+          <li>
+            Komt je poster beschadigd aan of klopt de druk niet? Laat het weten
+            via de contactpagina. Je krijgt dan een nieuwe poster of je geld
+            terug.
+          </li>
+          <li>
+            Kleuren op papier zijn iets minder fel dan op een scherm.
+          </li>
+          <li>
+            Jij zorgt dat je het gedicht en de foto mag gebruiken.
+          </li>
+        </ul>
+      </section>
+
       <section className="terms-section">
         <h2>Privacy</h2>
         <p>
           Wij respecteren je privacy en verkopen je gegevens niet. De site
           draait op de servers van Vercel en Supabase. Bestel je iets, dan
           verwerkt Mollie de betaling.
+        </p>
+        <p>
+          Bestel je een poster, dan krijgt drukkerij Prodigi het printbestand, je
+          naam, je adres en je e-mailadres. Prodigi werkt vanuit het Verenigd
+          Koninkrijk. Wij bewaren dezelfde gegevens bij je bestelling.
         </p>
         <p>
           Bij een muurvoorstel bewaren we je e-mailadres, je naam, het adres van

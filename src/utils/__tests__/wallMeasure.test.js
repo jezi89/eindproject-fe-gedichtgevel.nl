@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {createWallPlane, getScale, measurePoem} from '../canvas/wallMeasure.js';
+import {createWallPlane, getScale, getWallPose, measurePoem} from '../canvas/wallMeasure.js';
 
 const photo = {width: 1536, height: 2048};
 const focal = Math.hypot(photo.width, photo.height) * (26 / 43.27);
@@ -96,5 +96,22 @@ describe('wallMeasure', () => {
         expect(getScale(plane, null, photo)).toBeNull();
         expect(getScale(plane, {from, to: shoot(door[1]), cm: 0}, photo)).toBeNull();
         expect(getScale(plane, {from, to: {x: from.x + 0.001, y: from.y}, cm: 50}, photo)).toBeNull();
+    });
+});
+
+describe('stand van de camera voor 3D-letters', () => {
+    it.each([
+        ['recht van voren', {}],
+        ['schuin van opzij en omhoog', {yaw: -30, pitch: 15}],
+    ])('legt de hoeken terug op hun plek: %s', (_, options) => {
+        const corners = wall.map(createCamera(options));
+        const {aspect, toPhoto, turn, distance} = getWallPose(corners, photo);
+        expect(aspect).toBeCloseTo(1.5, 4);
+        expect(distance).toBeGreaterThan(0);
+        [{x: 0, y: 0}, {x: aspect, y: 0}, {x: aspect, y: 1}, {x: 0, y: 1}].forEach((point, i) => {
+            expect(toPhoto(point).x).toBeCloseTo(corners[i].x, 5);
+            expect(toPhoto(point).y).toBeCloseTo(corners[i].y, 5);
+        });
+        if (!options.yaw) expect(turn).toBeCloseTo(0, 6);
     });
 });

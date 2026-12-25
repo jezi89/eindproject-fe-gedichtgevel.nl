@@ -5,7 +5,12 @@ import styles from '../../MobileEditor/MobileEditor.module.scss';
 
 const HAS_TOUCH = window.matchMedia?.('(pointer: coarse)').matches;
 
-export function PhotoStep({photo, onSelect}) {
+const PROPOSAL_HINT = 'Ga zo recht mogelijk voor de muur staan en zet iets op de foto wat je kunt nameten, zoals een raam of een deur.';
+
+export function PhotoStep({
+    photo, onSelect, walls = WALLS, preparePhoto = prepareOwnPhoto, hint = PROPOSAL_HINT,
+    wallsHint = 'Nog geen foto? Probeer het eerst op een voorbeeldmuur.', children,
+}) {
     const cameraRef = useRef(null);
     const galleryRef = useRef(null);
     const [error, setError] = useState(null);
@@ -17,7 +22,7 @@ export function PhotoStep({photo, onSelect}) {
         if (!file) return;
         setError(null);
         try {
-            onSelect(await prepareOwnPhoto(file));
+            onSelect(await preparePhoto(file));
         } catch {
             setError('Deze foto is niet te openen. Probeer een JPG of PNG.');
         }
@@ -25,9 +30,7 @@ export function PhotoStep({photo, onSelect}) {
 
     return (
         <>
-            <p className={styles.hint}>
-                Ga zo recht mogelijk voor de muur staan en zet iets op de foto wat je kunt nameten, zoals een raam of een deur.
-            </p>
+            <p className={styles.hint}>{hint}</p>
             <div className={styles.actions}>
                 {HAS_TOUCH && (
                     <button type="button" className={isOwn ? styles.button : styles.primaryButton} onClick={() => cameraRef.current.click()}>
@@ -46,11 +49,13 @@ export function PhotoStep({photo, onSelect}) {
             <input ref={galleryRef} type="file" accept="image/*" hidden onChange={handleFile}/>
             {error && <p className={styles.error} role="alert">{error}</p>}
 
-            {!isOwn && (
+            {children}
+
+            {(!isOwn || walls !== WALLS) && (
                 <>
-                    <p className={styles.hint}>Nog geen foto? Probeer het eerst op een voorbeeldmuur.</p>
+                    <p className={styles.hint}>{wallsHint}</p>
                     <ul className={styles.walls} aria-label="Voorbeeldmuren">
-                        {WALLS.map((wall) => (
+                        {walls.map((wall) => (
                             <li key={wall.url}>
                                 <button
                                     type="button"

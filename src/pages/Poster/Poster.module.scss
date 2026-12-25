@@ -1,0 +1,83 @@
+@use "@/styles/variables" as *;
+
+.hero {
+  @media (min-width: 960px) {
+    grid-template-columns: minmax(24rem, 1fr) 1fr;
+  }
+}
+
+// Als een vel papier: een scherpe rand en een korte schaduw, geen kaartje
+.lead {
+  padding: 0 $spacing-m;
+
+  img {
+    display:    block;
+    width:      min(100%, 30rem);
+    height:     auto;
+    margin:     0 auto;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 18px 40px -12px rgba(0, 0, 0, 0.75);
+  }
+}
+
+.detail {
+  margin: $spacing-xxl 0 0;
+
+  img {
+    display:         block;
+    width:           100%;
+    height:          auto;
+    max-height:      34rem;
+    object-fit:      cover;
+    object-position: 50% 35%;
+  }
+
+  figcaption {
+    padding:     $spacing-xs $spacing-m 0;
+    font-size:   0.9375rem;
+    line-height: 1.45;
+    opacity:     0.85;
+  }
+}
+
+.materials {
+  display:          flex;
+  gap:              $spacing-l;
+  margin:           $spacing-xl (-$spacing-m) 0;
+  padding:          0 $spacing-m $spacing-s;
+  overflow-x:       auto;
+  list-style:       none;
+  scroll-snap-type: x proximity;
+
+  li {
+    flex:              0 0 min(70vw, 20rem);
+    scroll-snap-align: center;
+  }
+
+  img {
+    display: block;
+    width:   100%;
+    height:  auto;
+  }
+
+  span {
+    display:     block;
+    margin-top:  $spacing-s;
+    font-size:   1.125rem;
+    font-weight: $font-weight-bold;
+  }
+
+  small {
+    font-size: 0.9375rem;
+    opacity:   0.85;
+  }
+
+  @media (min-width: 960px) {
+    margin-inline: 0;
+    padding:       0;
+    overflow:      visible;
+
+    li {
+      flex: 1;
+    }
+  }
+}

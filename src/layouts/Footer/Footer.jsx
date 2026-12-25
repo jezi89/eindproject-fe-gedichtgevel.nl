@@ -43,6 +43,11 @@ export function Footer() {
                   </a>
                 </li>
                 <li>
+                  <a href="/poster" className={styles.footerLink}>
+                    Poster maken
+                  </a>
+                </li>
+                <li>
                   <a href="/muurvoorstel" className={styles.footerLink}>
                     Muurvoorstel
                   </a>

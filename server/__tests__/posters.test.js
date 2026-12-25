@@ -148,6 +148,14 @@ describe('poster bestellen', () => {
     });
 });
 
+it('weigert emoji in het gedicht', async () => {
+    const {poem} = createPoster();
+    const proposal = createPoster({poem: {...poem, lines: ['Ik hou van jou 😀']}});
+    const response = await post(orderApi, 'order', createInput({proposal}));
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toContain('emoji');
+});
+
 describe('slot op de drukker', () => {
     const withKey = async (key, run) => {
         const before = process.env.PRODIGI_API_KEY;

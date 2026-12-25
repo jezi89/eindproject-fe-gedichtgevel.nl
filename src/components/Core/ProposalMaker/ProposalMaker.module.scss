@@ -152,6 +152,7 @@ $desktop: "(min-width: 900px) and (min-height: 501px)";
   }
 
   input:not([type="checkbox"], [type="radio"]),
+  select,
   textarea {
     width:         100%;
     min-height:    48px;
@@ -172,6 +173,10 @@ $desktop: "(min-width: 900px) and (min-height: 501px)";
 
   textarea {
     resize: vertical;
+  }
+
+  option {
+    color: $secondary-dark;
   }
 
   fieldset {

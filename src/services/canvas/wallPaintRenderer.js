@@ -19,6 +19,7 @@ import {invert, squareToQuad} from '@/utils/canvas/photoPlacement.js';
 
 const MAX_PHOTO_SIZE = 2048;
 const MAX_TEXT_SIZE = 2048;
+const TILE = 2048; // groter kan niet elke videokaart in één keer
 const BOX_MARGIN = 10; // ruimte voor krullen en staartletters
 const ANCHOR = {left: 0, center: 0.5, right: 1};
 
@@ -94,15 +95,23 @@ void main() {
 }`;
 
 /** Laadt een foto in, hooguit 2048 px, klaar om te bewerken en te exporteren. */
-async function loadPhoto(url) {
+export async function loadPhoto(url, maxSize = MAX_PHOTO_SIZE) {
     const image = new Image();
     image.crossOrigin = 'anonymous';
     image.src = url;
     await image.decode();
 
-    const scale = Math.min(1, MAX_PHOTO_SIZE / Math.max(image.naturalWidth, image.naturalHeight));
+    const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight));
     return drawScaled(image, image.naturalWidth * scale, image.naturalHeight * scale);
 }
+
+export const toJpeg = (canvas, quality = 0.92) => new Promise((resolve, reject) => {
+    canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('Geen afbeelding'))),
+        'image/jpeg',
+        quality
+    );
+});
 
 export function drawScaled(source, width, height) {
     const canvas = document.createElement('canvas');
@@ -134,12 +143,14 @@ function getAverageLuminance(canvas) {
 
 /**
  * Bouwt het gedicht op met dezelfde maten als CanvasContent en useTextStyles
- * op desktop: titel 48 px, dichter 24 px, daaronder de regels.
+ * op desktop: titel 48 px, dichter 24 px, daaronder de regels. Met
+ * `authorBelow` staat de dichter kleiner onder het gedicht, zoals op een poster.
  */
 function buildPoem(poem, fontFamily, layout, resolution) {
-    const {fontSize, lineHeight, letterSpacing, textAlign, fontWeight, fontStyle} = layout;
-    const authorY = fontSize * 1.5 + 20;
-    const poemY = authorY + fontSize * 0.75 + 20;
+    const {fontSize, lineHeight, letterSpacing, textAlign, fontWeight, fontStyle, authorBelow} = layout;
+    const belowTitle = fontSize * 1.5 + 20;
+    const poemY = authorBelow ? belowTitle : belowTitle + fontSize * 0.75 + 20;
+    const authorY = authorBelow ? poemY + poem.lines.length * lineHeight + fontSize * 0.5 : belowTitle;
     const container = new Container();
 
     const add = (role, text, y, style) => {
@@ -156,7 +167,7 @@ function buildPoem(poem, fontFamily, layout, resolution) {
     };
 
     add('title', poem.title, 0, {fontSize: 48, fontWeight: 'bold'});
-    add('author', poem.author, authorY, {fontSize: 24, fontStyle: 'italic'});
+    add('author', poem.author, authorY, {fontSize: authorBelow ? 16 : 24, fontStyle: 'italic'});
     poem.lines.forEach((line, index) => add('line', line, poemY + index * lineHeight, {
         fontSize, letterSpacing, fontWeight, fontStyle, lineHeight: fontSize + 12,
     }));
@@ -195,7 +206,7 @@ function measureLines(container) {
  * Tekent foto en gedicht als één beeld. Voorvertoning en export gebruiken
  * dezelfde shader, dus wat je ziet is wat je deelt.
  */
-export async function createWallPaintRenderer(canvas) {
+export async function createWallPaintRenderer(canvas, {maxText = MAX_TEXT_SIZE} = {}) {
     const renderer = await autoDetectRenderer({
         canvas,
         preference: 'webgl',
@@ -255,8 +266,9 @@ export async function createWallPaintRenderer(canvas) {
     };
 
     return {
-        async setPhoto(url) {
-            const photo = await loadPhoto(url);
+        /** Neemt een adres, of een canvas dat al op maat is. */
+        async setPhoto(source) {
+            const photo = typeof source === 'string' ? await loadPhoto(source) : source;
             if (destroyed) return null;
 
             const soft = createSoftPhoto(photo);
@@ -281,7 +293,7 @@ export async function createWallPaintRenderer(canvas) {
             lines = measureLines(draft);
             draft.destroy({children: true});
 
-            const scale = Math.min(MAX_TEXT_SIZE / box.width, MAX_TEXT_SIZE / box.height, 4);
+            const scale = Math.min(maxText / box.width, maxText / box.height, maxText / 512);
             const container = buildPoem(poem, fontFamily, layout, scale);
             const next = RenderTexture.create({
                 width: Math.ceil(box.width * scale),
@@ -330,22 +342,26 @@ export async function createWallPaintRenderer(canvas) {
             draw();
         },
 
-        /** De foto op volle grootte, met het gedicht erop, als JPEG. */
-        async export() {
-            mesh.scale.set(photoSize.width, photoSize.height);
-            const output = renderer.extract.canvas({
-                target: stage,
-                frame: new Rectangle(0, 0, photoSize.width, photoSize.height),
-                resolution: 1,
-            });
+        /** Foto met gedicht op een maat naar keuze, in stukken getekend. */
+        toCanvas({width, height} = photoSize) {
+            const output = document.createElement('canvas');
+            output.width = width;
+            output.height = height;
+            const context = output.getContext('2d');
+            mesh.scale.set(width, height);
+            for (let top = 0; top < height; top += TILE) {
+                for (let left = 0; left < width; left += TILE) {
+                    const tile = new Rectangle(left, top, Math.min(TILE, width - left), Math.min(TILE, height - top));
+                    context.drawImage(renderer.extract.canvas({target: stage, frame: tile, resolution: 1}), left, top);
+                }
+            }
             requestDraw();
-            return new Promise((resolve, reject) => {
-                output.toBlob(
-                    (blob) => (blob ? resolve(blob) : reject(new Error('Geen afbeelding'))),
-                    'image/jpeg',
-                    0.92
-                );
-            });
+            return output;
+        },
+
+        /** De foto op volle grootte, met het gedicht erop, als JPEG. */
+        export() {
+            return toJpeg(this.toCanvas());
         },
 
         destroy() {

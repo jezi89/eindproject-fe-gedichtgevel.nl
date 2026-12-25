@@ -29,6 +29,8 @@ const TermsPage = lazy(() => import('./pages/Terms/TermsPage.jsx').then(m => ({ 
 const FacadesPage = lazy(() => import('./pages/Facades/FacadesPage.jsx').then(m => ({ default: m.FacadesPage })));
 const ProposalPage = lazy(() => import('./pages/Proposal/ProposalPage.jsx').then(m => ({ default: m.ProposalPage })));
 const ProposalMakerPage = lazy(() => import('./pages/Proposal/ProposalMakerPage.jsx').then(m => ({ default: m.ProposalMakerPage })));
+const PosterPage = lazy(() => import('./pages/Poster/PosterPage.jsx').then(m => ({ default: m.PosterPage })));
+const PosterMakerPage = lazy(() => import('./pages/Poster/PosterMakerPage.jsx').then(m => ({ default: m.PosterMakerPage })));
 const OrderPage = lazy(() => import('./pages/Proposal/OrderPage.jsx').then(m => ({ default: m.OrderPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFound/NotFoundPage.jsx').then(m => ({ default: m.NotFoundPage })));
 
@@ -71,6 +73,8 @@ const router = createBrowserRouter([
             {path: "contact", element: <Suspense fallback={<PageLoader/>}><ContactPage/></Suspense>},
             {path: "hoedan", element: <Suspense fallback={<PageLoader/>}><FAQPage/></Suspense>},
             {path: "gevels", element: <Suspense fallback={<PageLoader/>}><FacadesPage/></Suspense>},
+            {path: "poster", element: <Suspense fallback={<PageLoader/>}><PosterPage/></Suspense>},
+            {path: "poster/maken", element: <Suspense fallback={<PageLoader/>}><PosterMakerPage/></Suspense>},
             {path: "muurvoorstel", element: <Suspense fallback={<PageLoader/>}><ProposalPage/></Suspense>},
             {path: "muurvoorstel/maken", element: <Suspense fallback={<PageLoader/>}><ProposalMakerPage/></Suspense>},
             {path: "bestelling/:token", element: <Suspense fallback={<PageLoader/>}><OrderPage/></Suspense>},

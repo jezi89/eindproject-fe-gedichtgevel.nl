@@ -5,17 +5,17 @@
  */
 const KEY = 'gedichtgevel-mobiel-concept';
 
-export function loadDraft() {
+export function loadDraft(key = KEY) {
     try {
-        return JSON.parse(sessionStorage.getItem(KEY));
+        return JSON.parse(sessionStorage.getItem(key));
     } catch {
         return null;
     }
 }
 
-export function saveDraft(draft) {
+export function saveDraft(draft, key = KEY) {
     try {
-        sessionStorage.setItem(KEY, JSON.stringify(draft));
+        sessionStorage.setItem(key, JSON.stringify(draft));
     } catch {
         // Opslag vol of geblokkeerd: de editor werkt gewoon door
     }

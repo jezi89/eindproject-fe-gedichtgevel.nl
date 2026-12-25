@@ -69,6 +69,8 @@ function cleanMeasurements(value) {
     return isComplete ? {width, height, outline, reference: {from, to, cm}, lines} : null;
 }
 
+const EMOJI = /\p{Extended_Pictographic}/u;
+
 function cleanPoem(value) {
     return {
         title: clean(value?.title, LIMITS.title),
@@ -152,6 +154,9 @@ export function validatePoster(input) {
     };
     const {name, street, postalCode, city} = poster.recipient;
     const errors = checkPoem(poster.poem);
+    if (!errors.poem && [poster.poem.title, poster.poem.author, ...poster.poem.lines].some((text) => EMOJI.test(text))) {
+        errors.poem = 'In het gedicht staan emoji. Die kunnen we niet drukken.';
+    }
     if (!name) errors.name = 'Vul je naam in.';
     if (!/\d/.test(street) || street.length < 3) errors.street = 'Vul je straat en huisnummer in.';
     if (!COUNTRIES[country].postalCode.test(postalCode)) {
