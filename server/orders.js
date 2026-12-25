@@ -2,10 +2,11 @@ import {randomBytes} from 'node:crypto';
 import {createClient} from '@supabase/supabase-js';
 import {isUsableImage} from '../shared/proposal/buildPdf.js';
 import {getProduct, TERMS_VERSION} from '../shared/proposal/products.js';
-import {cleanEmail, validateProposal} from '../shared/proposal/schema.js';
+import {cleanEmail, validatePoster, validateProposal} from '../shared/proposal/schema.js';
 import {ApiError, getConfig} from './config.js';
 import {sendPaidMail, sendWithdrawnMail} from './mail.js';
 import {createMollie, toCents} from './mollie.js';
+import {createProdigi} from './prodigi.js';
 
 const BUCKET = 'proposals';
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
@@ -13,6 +14,10 @@ const DAY = 24 * 60 * 60 * 1000;
 // Rem op volschrijven van de opslag, ruim boven normaal gebruik
 const MAX_OPEN_PER_EMAIL = 8;
 const MAX_OPEN_PER_HOUR = 120;
+// Zo lang kan de drukker het bestand ophalen
+const PRINT_LINK_SECONDS = 7 * 24 * 60 * 60;
+
+const PRINT_DONE = ['completed', 'cancelled', 'failed'];
 
 const imagePath = (order) => `${order.id}/muur.jpg`;
 
@@ -27,6 +32,7 @@ export function createOrderService(config = getConfig()) {
         auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false},
     });
     const mollie = createMollie(config);
+    const prodigi = config.prodigiKey ? createProdigi(config) : null;
     const orders = () => db.from('proposal_order');
     const payments = () => db.from('proposal_payment');
     const files = () => db.storage.from(BUCKET);
@@ -71,7 +77,8 @@ export function createOrderService(config = getConfig()) {
         if (input.acceptsTerms !== true || input.acceptsDelivery !== true) {
             throw new ApiError(400, 'Ga eerst akkoord met de voorwaarden en de levering.');
         }
-        const {proposal, errors} = validateProposal(input.proposal);
+        if (product.print && !prodigi) throw new ApiError(503, 'Posters bestellen staat nog uit.');
+        const {errors, ...checked} = product.print ? validatePoster(input.proposal) : validateProposal(input.proposal);
         const [firstError] = Object.values(errors);
         if (firstError) throw new ApiError(400, firstError);
         await assertRoom(email);
@@ -82,7 +89,7 @@ export function createOrderService(config = getConfig()) {
             amount_cents: product.amountCents,
             is_test: config.isTest,
             email,
-            proposal,
+            proposal: product.print ? checked.poster : checked.proposal,
             terms_version: TERMS_VERSION,
             delivery_consent_at: new Date().toISOString(),
         }).select().single());
@@ -95,8 +102,9 @@ export function createOrderService(config = getConfig()) {
         const order = await refresh(await getOrder(token), origin);
         if (order.status !== 'open') throw new ApiError(409, 'Deze bestelling is al betaald.');
 
+        const product = getProduct(order.product);
         const image = await getImage(order);
-        if (!image || !await isUsableImage(image)) {
+        if (!image || !await isUsableImage(image, product.print?.pixels)) {
             throw new ApiError(409, 'De foto is niet goed aangekomen. Plaats de bestelling opnieuw.');
         }
 
@@ -107,7 +115,7 @@ export function createOrderService(config = getConfig()) {
 
         const payment = await mollie.createPayment({
             order,
-            description: `Muurvoorstel, bestelling ${order.number}`,
+            description: `${product.name}, bestelling ${order.number}`,
             redirectUrl: `${origin}/bestelling/${order.access_token}`,
             webhookUrl: config.hasPublicWebhook ? `${origin}/api/payment-webhook` : null,
         });
@@ -138,11 +146,43 @@ export function createOrderService(config = getConfig()) {
             .select().maybeSingle());
         if (paid) {
             await sendPaidMail(config, {order: paid, orderUrl: `${origin}/bestelling/${paid.access_token}`});
-            return paid;
+            return sendToPrinter(paid);
         }
         const {payment_id: winner} = unwrap(await orders().select('payment_id').eq('id', known.order_id).single());
         if (winner !== payment.id && !known.refund_id) await refund(known, 'Dubbele betaling');
         return null;
+    }
+
+    /**
+     * Stuurt een betaalde poster naar de drukker. Lukt dat niet, dan blijft de
+     * bestelling betaald staan en proberen bestelpagina en cron het opnieuw.
+     */
+    async function sendToPrinter(order) {
+        const {print} = getProduct(order.product);
+        if (!print || order.print_id || !prodigi) return order;
+        try {
+            const {signedUrl} = unwrap(await files().createSignedUrl(imagePath(order), PRINT_LINK_SECONDS));
+            const {id, status} = await prodigi.createOrder({order, sku: print.sku, imageUrl: signedUrl});
+            return unwrap(await orders().update({print_id: id, print_status: status}).eq('id', order.id).select().single());
+        } catch (error) {
+            console.error('Poster niet bij de drukker, bestelling', order.number, error.message);
+            return order;
+        }
+    }
+
+    /** Haalt op hoe ver de drukker is. Een storing daar houdt de bestelpagina niet tegen. */
+    async function refreshPrint(order) {
+        if (order.status !== 'paid' || !getProduct(order.product)?.print) return order;
+        if (!order.print_id) return sendToPrinter(order);
+        if (!prodigi || PRINT_DONE.includes(order.print_status)) return order;
+        try {
+            const {status} = await prodigi.getOrder(order.print_id);
+            if (status === order.print_status) return order;
+            return unwrap(await orders().update({print_status: status}).eq('id', order.id).select().single());
+        } catch (error) {
+            console.error('Status van de drukker onbekend, bestelling', order.number, error.message);
+            return order;
+        }
     }
 
     async function refund(payment, description) {
@@ -167,16 +207,20 @@ export function createOrderService(config = getConfig()) {
 
     /** Wat de klant op de bestelpagina mag zien. */
     async function getView(token, origin) {
-        const order = await refresh(await getOrder(token), origin);
+        const order = await refreshPrint(await refresh(await getOrder(token), origin));
         const [latest] = await getPayments(order);
+        const product = getProduct(order.product);
         return {
             number: order.number,
-            product: getProduct(order.product)?.name ?? order.product,
+            product: product?.name ?? order.product,
+            kind: product?.print ? 'print' : 'pdf',
+            printStatus: order.print_status,
+            recipient: order.proposal.recipient ?? null,
             amountCents: order.amount_cents,
             status: order.status,
             paymentStatus: latest?.status ?? null,
             isTest: order.is_test,
-            place: order.proposal.place,
+            place: order.proposal.place ?? null,
             createdAt: order.created_at,
             withdrawnAt: order.withdrawn_at,
             isDelivered: Boolean(order.delivered_at),
@@ -187,6 +231,7 @@ export function createOrderService(config = getConfig()) {
     /** Alles voor het pdf. Vanaf de eerste keer geldt het voorstel als geleverd. */
     async function getDelivery(token) {
         const order = await getOrder(token);
+        if (getProduct(order.product)?.print) throw new ApiError(404, 'Bij een poster hoort geen pdf.');
         if (order.status !== 'paid') throw new ApiError(402, 'Dit voorstel is nog niet betaald.');
         const image = await getImage(order);
         if (!image) throw new Error(`Beeld ontbreekt bij betaalde bestelling ${order.number}`);
@@ -204,6 +249,7 @@ export function createOrderService(config = getConfig()) {
     async function withdraw(token) {
         const order = await getOrder(token);
         if (!canWithdraw(order)) {
+            if (getProduct(order.product)?.print) throw new ApiError(409, 'Een poster maken we speciaal voor jou. Die kun je niet herroepen.');
             throw new ApiError(409, order.delivered_at
                 ? 'Je hebt het voorstel al gedownload. Daarmee is de bedenktijd vervallen.'
                 : 'Deze bestelling kun je niet meer herroepen.');
@@ -235,7 +281,15 @@ export function createOrderService(config = getConfig()) {
         return removed.length;
     }
 
+    /** Betaalde posters die nog niet bij de drukker liggen. */
+    async function retryPrints() {
+        const waiting = unwrap(await orders().select('*').eq('status', 'paid').eq('product', 'poster').is('print_id', null).limit(50));
+        const sent = await Promise.all(waiting.map(sendToPrinter));
+        return sent.filter((order) => order.print_id).length;
+    }
+
     return {
+        retryPrints,
         create, startPayment, getView, getDelivery, withdraw, cleanUp,
         async handleWebhook(paymentId, origin) {
             const payment = await mollie.getPayment(paymentId);

@@ -65,7 +65,7 @@ export function ProposalPage() {
                         </p>
                         <p className={styles.actions}>
                             <Link className={styles.primaryButton} to="/muurvoorstel/maken">Maak je voorstel</Link>
-                            <a className={styles.button} href="/muurvoorstel/voorbeeld.pdf" target="_blank" rel="noreferrer">
+                            <a className={styles.button} href="/beeld/muurvoorstel/voorbeeld.pdf" target="_blank" rel="noreferrer">
                                 Bekijk een voorbeeld (pdf)
                             </a>
                         </p>
@@ -74,8 +74,8 @@ export function ProposalPage() {
                     <figure className={styles.wall}>
                         <div>
                             <img
-                                src="/muurvoorstel/muur.webp"
-                                srcSet="/muurvoorstel/muur-klein.webp 800w, /muurvoorstel/muur.webp 1600w"
+                                src="/beeld/muurvoorstel/muur.webp"
+                                srcSet="/beeld/muurvoorstel/muur-klein.webp 800w, /beeld/muurvoorstel/muur.webp 1600w"
                                 sizes="(min-width: 960px) 60vw, 100vw"
                                 width="1600"
                                 height="1074"
@@ -108,7 +108,7 @@ export function ProposalPage() {
                     <ul className={styles.pages}>
                         {PAGES.map(({file, alt}) => (
                             <li key={file}>
-                                <img src={`/muurvoorstel/pagina-${file}.webp`} alt={alt} width="560" height="792" loading="lazy"/>
+                                <img src={`/beeld/muurvoorstel/pagina-${file}.webp`} alt={alt} width="560" height="792" loading="lazy"/>
                             </li>
                         ))}
                     </ul>
@@ -125,7 +125,7 @@ export function ProposalPage() {
                             <li key={id}>
                                 <Link to={`/gevels#${id}`}>
                                     <img
-                                        src={`/gevels/${image.file}-klein.webp`}
+                                        src={`/beeld/gevels/${image.file}-klein.webp`}
                                         alt=""
                                         width={image.width}
                                         height={image.height}

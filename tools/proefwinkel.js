@@ -1,5 +1,5 @@
 /**
- * Proefwinkel: speelt Supabase en Mollie na op je eigen computer, zodat je de
+ * Proefwinkel: speelt Supabase, Mollie en de drukker (Prodigi) na op je eigen computer, zodat je de
  * hele bestelroute kunt testen zonder sleutels en zonder echte database.
  * De tabellen zijn echt Postgres (PGlite) met server/schema.sql erin.
  *
@@ -60,7 +60,11 @@ export async function createBackend({siteUrl} = {}) {
 
     const secretKey = `sb_secret_${randomBytes(12).toString('hex')}`;
     const mollieKey = `test_${randomBytes(15).toString('hex')}`;
+    const prodigiKey = `sandbox_${randomBytes(15).toString('hex')}`;
     const files = new Map();
+    const downloads = new Map();
+    const prints = new Map();
+    const printer = {isDown: false};
     const uploads = new Map();
     const payments = new Map();
     const refunds = [];
@@ -132,6 +136,18 @@ export async function createBackend({siteUrl} = {}) {
             files.set(target, body.subarray(start, end + 2));
             return {status: 200, json: {Key: target}};
         }
+        if (path.startsWith('sign/')) {
+            const target = path.slice('sign/'.length);
+            if (request.method === 'POST') {
+                if (!isServer) return {status: 403, json: {message: 'Geen toegang'}};
+                if (!files.has(target)) return {status: 404, json: {message: 'Object not found'}};
+                const token = randomBytes(16).toString('hex');
+                downloads.set(token, target);
+                return {status: 200, json: {signedURL: `/object/sign/${target}?token=${token}`}};
+            }
+            if (downloads.get(url.searchParams.get('token')) !== target) return {status: 400, json: {message: 'Ongeldige link'}};
+            return {status: 200, body: files.get(target), headers: {'Content-Type': 'image/jpeg'}};
+        }
         if (!isServer) return {status: 403, json: {message: 'Geen toegang'}};
         if (request.method === 'DELETE') {
             JSON.parse(body).prefixes.forEach((name) => files.delete(`${path}/${name}`));
@@ -174,6 +190,42 @@ export async function createBackend({siteUrl} = {}) {
         return payment ? {status: 200, json: publicPayment(payment)} : {status: 404, json: {title: 'Not Found'}};
     }
 
+    /** Volgt developers.prodigi.com, API versie 5: dezelfde verplichte velden en foutvorm. */
+    async function prodigi(request, url, body) {
+        if (request.headers['x-api-key'] !== prodigiKey) return {status: 401, json: {type: 'unauthorized', message: 'Invalid API key'}};
+        if (printer.isDown) return {status: 503, json: {type: 'service_unavailable', message: 'Try again later'}};
+        const id = url.pathname.split('/')[3];
+        if (request.method === 'GET') {
+            const print = prints.get(id);
+            return print ? {status: 200, json: {data: print}} : {status: 404, json: {type: 'not_found', message: 'Order not found'}};
+        }
+        const key = request.headers['idempotency-key'];
+        const known = [...prints.values()].find((print) => print.key === key);
+        if (known) return {status: 202, json: {data: known}};
+
+        const order = JSON.parse(body);
+        const {recipient, items = []} = order;
+        const required = {
+            'recipient.name': recipient?.name,
+            'recipient.address.line1': recipient?.address?.line1,
+            'recipient.address.townOrCity': recipient?.address?.townOrCity,
+            'recipient.address.postalOrZipCode': recipient?.address?.postalOrZipCode,
+            'recipient.address.countryCode': recipient?.address?.countryCode,
+            'items[0].sku': items[0]?.sku,
+            'items[0].assets[0].url': items[0]?.assets?.[0]?.url,
+        };
+        const issues = Object.entries(required).filter(([, value]) => !value).map(([field]) => ({field, message: 'Required'}));
+        if (issues.length) return {status: 400, json: {type: 'validation_error', message: 'Validation failed', issues}};
+
+        const image = await fetch(items[0].assets[0].url);
+        const print = {
+            id: `ord_${randomBytes(6).toString('hex')}`, key, status: 'pending_submission', ...order,
+            imageBytes: image.ok ? (await image.arrayBuffer()).byteLength : 0,
+        };
+        prints.set(print.id, print);
+        return {status: 202, json: {data: print}};
+    }
+
     function checkout(url) {
         const [, , id, choice] = url.pathname.split('/');
         const payment = payments.get(id);
@@ -210,6 +262,7 @@ export async function createBackend({siteUrl} = {}) {
             else if (url.pathname.startsWith('/rest/v1/')) result = await rest(request, url, body.toString());
             else if (url.pathname.startsWith('/storage/v1/')) result = storage(request, url, body);
             else if (url.pathname.startsWith('/v2/')) result = mollie(request, url, body.toString());
+            else if (url.pathname.startsWith('/v5/orders')) result = await prodigi(request, url, body.toString());
             else if (url.pathname.startsWith('/afrekenen/')) result = checkout(url);
             else result = {status: 404, json: {message: 'Niet gevonden'}};
         } catch (error) {
@@ -222,12 +275,16 @@ export async function createBackend({siteUrl} = {}) {
     });
 
     return {
-        payments, refunds, files, timing, setPaymentStatus,
+        payments, refunds, files, prints, printer, timing, setPaymentStatus,
         sql: (text, values) => db.query(text, values),
         async start(port = 0) {
             await new Promise((resolve) => { server.listen(port, '127.0.0.1', resolve); });
             baseUrl = `http://localhost:${server.address().port}`;
-            return {VITE_SUPABASE_URL: baseUrl, SUPABASE_SECRET_KEY: secretKey, MOLLIE_API_KEY: mollieKey, MOLLIE_API_URL: baseUrl};
+            return {
+                VITE_SUPABASE_URL: baseUrl, SUPABASE_SECRET_KEY: secretKey,
+                MOLLIE_API_KEY: mollieKey, MOLLIE_API_URL: baseUrl,
+                PRODIGI_API_KEY: prodigiKey, PRODIGI_API_URL: baseUrl,
+            };
         },
         async stop() {
             server.closeAllConnections();

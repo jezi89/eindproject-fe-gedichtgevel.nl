@@ -9,4 +9,4 @@ Object.assign(process.env, await backend.start(5430), {VITE_SUPABASE_ANON_KEY: '
 const server = await createServer({server: {port: PORT, strictPort: true}});
 await server.listen();
 server.printUrls();
-console.log('\n  Proefwinkel: niets wordt bewaard en er gaat geen echt geld om.');
+console.log('\n  Proefwinkel: niets wordt bewaard en er gaat geen echt geld om. Er wordt niets gedrukt.');

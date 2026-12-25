@@ -261,7 +261,7 @@ describe('afscherming', () => {
         expect((await get(cleanupApi, 'cleanup')).status).toBe(401);
         expect((await get(cleanupApi, 'cleanup', {authorization: 'Bearer null'})).status).toBe(401);
         const response = await get(cleanupApi, 'cleanup', {authorization: `Bearer ${env.CRON_SECRET}`});
-        expect(await response.json()).toEqual({removed: 1});
+        expect(await response.json()).toEqual({printed: 0, removed: 1});
         expect(backend.files.size).toBe(filesBefore - 1);
         expect((await get(orderApi, `order?token=${stale}`)).status).toBe(404);
         expect((await view(paid)).status).toBe('paid');

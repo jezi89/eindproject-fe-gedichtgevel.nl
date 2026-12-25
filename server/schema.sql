@@ -1,4 +1,4 @@
--- Bestellingen van het Muurvoorstel. Voer dit één keer uit in Supabase.
+-- Bestellingen van het Muurvoorstel en de poster. Voer dit één keer uit in Supabase.
 --
 -- Alleen de server (secret key) komt bij deze tabellen: RLS staat aan zonder
 -- policies en de rechten van anon en authenticated zijn ingetrokken. Klanten
@@ -16,19 +16,25 @@ create table public.proposal_order (
     email text not null,
     proposal jsonb not null,
     terms_version text not null,
-    -- Akkoord met directe levering: daarna vervalt de bedenktijd bij downloaden
+    -- Akkoord met het vervallen van de bedenktijd: bij een pdf door te
+    -- downloaden, bij een poster omdat die op maat wordt gemaakt
     delivery_consent_at timestamptz not null,
     -- De betaling die telt; een tweede betaling op dezelfde bestelling gaat terug
     payment_id text unique,
     paid_at timestamptz,
     delivered_at timestamptz,
     withdrawn_at timestamptz,
+    -- Alleen bij drukwerk: nummer en stand bij de drukker
+    print_id text unique,
+    print_status text,
     created_at timestamptz not null default now(),
     check ((status = 'open') = (paid_at is null)),
     check ((status = 'open') = (payment_id is null)),
     check ((status = 'withdrawn') = (withdrawn_at is not null)),
     -- Wat al gedownload is, kan niet meer worden herroepen, en andersom
-    check (delivered_at is null or withdrawn_at is null)
+    check (delivered_at is null or withdrawn_at is null),
+    -- Zonder betaling gaat er niets naar de drukker
+    check (print_id is null or paid_at is not null)
 );
 
 create index proposal_order_created_at_idx on public.proposal_order (created_at) where status = 'open';
@@ -55,5 +61,5 @@ grant select, insert, update, delete on public.proposal_order, public.proposal_p
 -- Beelden van bestelde muren. Besloten en zonder storage policies: uploaden kan
 -- alleen met een tijdelijke link van de server.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('proposals', 'proposals', false, 6291456, array['image/jpeg'])
+values ('proposals', 'proposals', false, 20971520, array['image/jpeg'])
 on conflict (id) do nothing;

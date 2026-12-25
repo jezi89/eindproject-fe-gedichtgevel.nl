@@ -373,11 +373,14 @@ function drawChecklist(sheet, {proposal}) {
     });
 }
 
-/** Is dit een JPEG die in het pdf past? Zo weten we het voordat iemand betaalt. */
-export async function isUsableImage(bytes) {
+/**
+ * Is dit een JPEG die in het pdf past, of bij een poster: heeft hij precies de
+ * maat voor de drukker? Zo weten we het voordat iemand betaalt.
+ */
+export async function isUsableImage(bytes, pixels) {
     try {
         const {width, height} = await (await PDFDocument.create()).embedJpg(bytes);
-        return Math.min(width, height) >= 100;
+        return pixels ? width === pixels.width && height === pixels.height : Math.min(width, height) >= 100;
     } catch {
         return false;
     }

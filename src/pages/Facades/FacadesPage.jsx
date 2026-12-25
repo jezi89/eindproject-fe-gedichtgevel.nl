@@ -11,8 +11,8 @@ function FacadeImage({image, isFirst}) {
     return (
         <figure className={styles.figure}>
             <img
-                src={`/gevels/${file}.webp`}
-                srcSet={`/gevels/${file}-klein.webp 800w, /gevels/${file}.webp 1600w, /gevels/${file}-groot.webp 2040w`}
+                src={`/beeld/gevels/${file}.webp`}
+                srcSet={`/beeld/gevels/${file}-klein.webp 800w, /beeld/gevels/${file}.webp 1600w, /beeld/gevels/${file}-groot.webp 2040w`}
                 sizes="(min-width: 1400px) 1400px, 100vw"
                 width={width}
                 height={height}

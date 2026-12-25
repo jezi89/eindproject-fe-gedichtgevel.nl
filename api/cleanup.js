@@ -12,5 +12,6 @@ export const GET = handle(async (request) => {
     if (!config.cronSecret || !isSame(request.headers.get('authorization') ?? '', expected)) {
         throw new ApiError(401, 'Geen toegang.');
     }
-    return json({removed: await createOrderService(config).cleanUp()});
+    const service = createOrderService(config);
+    return json({printed: await service.retryPrints(), removed: await service.cleanUp()});
 });

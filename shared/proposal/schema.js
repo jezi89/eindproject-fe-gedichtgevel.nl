@@ -69,21 +69,36 @@ function cleanMeasurements(value) {
     return isComplete ? {width, height, outline, reference: {from, to, cm}, lines} : null;
 }
 
+function cleanPoem(value) {
+    return {
+        title: clean(value?.title, LIMITS.title),
+        author: clean(value?.author, LIMITS.author),
+        lines: (Array.isArray(value?.lines) ? value.lines : [])
+            .slice(0, LIMITS.lines + 1)
+            .map((line) => clean(line, LIMITS.lineLength + 1)),
+        rights: Object.hasOwn(RIGHTS, value?.rights) ? value.rights : null,
+    };
+}
+
+function checkPoem({author, lines, rights}) {
+    const errors = {};
+    if (!lines.some(Boolean)) errors.poem = 'Kies een gedicht of schrijf er zelf een.';
+    else if (lines.length > LIMITS.lines) errors.poem = `Een gedicht kan hooguit ${LIMITS.lines} regels hebben.`;
+    else if (lines.some((line) => line.length > LIMITS.lineLength)) {
+        errors.poem = `Een regel kan hooguit ${LIMITS.lineLength} tekens hebben.`;
+    }
+    if (!author) errors.author = 'Vul in wie het gedicht schreef.';
+    if (!rights) errors.rights = 'Geef aan waarom je dit gedicht mag gebruiken.';
+    return errors;
+}
+
 /**
  * @returns {{proposal: object, errors: Record<string, string>}} opgeschoonde
  * gegevens, en per ontbrekend onderdeel een melding voor de gebruiker
  */
 export function validateProposal(input) {
-    const lines = (Array.isArray(input?.poem?.lines) ? input.poem.lines : [])
-        .slice(0, LIMITS.lines + 1)
-        .map((line) => clean(line, LIMITS.lineLength + 1));
     const proposal = {
-        poem: {
-            title: clean(input?.poem?.title, LIMITS.title),
-            author: clean(input?.poem?.author, LIMITS.author),
-            lines,
-            rights: Object.hasOwn(RIGHTS, input?.poem?.rights) ? input.poem.rights : null,
-        },
+        poem: cleanPoem(input?.poem),
         style: {
             font: clean(input?.style?.font, 60),
             colorName: clean(input?.style?.colorName, 40),
@@ -99,21 +114,51 @@ export function validateProposal(input) {
         },
     };
 
-    const errors = {};
-    if (!lines.some(Boolean)) errors.poem = 'Kies een gedicht of schrijf er zelf een.';
-    else if (lines.length > LIMITS.lines) errors.poem = `Een gedicht kan hooguit ${LIMITS.lines} regels hebben.`;
-    else if (lines.some((line) => line.length > LIMITS.lineLength)) {
-        errors.poem = `Een regel kan hooguit ${LIMITS.lineLength} tekens hebben.`;
-    } else if ([proposal.poem.title, proposal.poem.author, ...lines].some((text) => UNPRINTABLE.test(text))) {
+    const {title, author, lines} = proposal.poem;
+    const errors = checkPoem(proposal.poem);
+    if (!errors.poem && [title, author, ...lines].some((text) => UNPRINTABLE.test(text))) {
         errors.poem = 'In het gedicht staan tekens die het pdf niet kan drukken, zoals emoji of een ander schrift.';
     }
-    if (!proposal.poem.author) errors.author = 'Vul in wie het gedicht schreef.';
-    if (!proposal.poem.rights) errors.rights = 'Geef aan waarom je dit gedicht mag gebruiken.';
     if (!proposal.style.color || !proposal.style.font) errors.style = 'Kies een lettertype en een kleur.';
     if (!proposal.measurements) errors.measurements = 'Meet eerst één afstand op de muur.';
     if (!proposal.place) errors.place = 'Vul het adres van de muur in.';
     if (!proposal.applicant.name) errors.name = 'Vul je naam in.';
     return {proposal, errors};
+}
+
+export const COUNTRIES = {
+    NL: {name: 'Nederland', postalCode: /^[1-9]\d{3} [A-Z]{2}$/, example: '2282 BR'},
+    BE: {name: 'Belgi\u00eb', postalCode: /^[1-9]\d{3}$/, example: '1000'},
+};
+
+function cleanPostalCode(value, country) {
+    const code = clean(value, 12).toUpperCase().replace(/\s/g, '');
+    return country === 'NL' ? code.replace(/^(\d{4})(\D+)$/, '$1 $2') : code;
+}
+
+/** Een poster is een gedicht, een uitvoering en een adres. Lengtes zijn die van de drukker. */
+export function validatePoster(input) {
+    const country = Object.hasOwn(COUNTRIES, input?.recipient?.country) ? input.recipient.country : 'NL';
+    const poster = {
+        poem: cleanPoem(input?.poem),
+        letters: clean(input?.letters, 40),
+        recipient: {
+            name: clean(input?.recipient?.name, 100),
+            street: clean(input?.recipient?.street, 100),
+            postalCode: cleanPostalCode(input?.recipient?.postalCode, country),
+            city: clean(input?.recipient?.city, 50),
+            country,
+        },
+    };
+    const {name, street, postalCode, city} = poster.recipient;
+    const errors = checkPoem(poster.poem);
+    if (!name) errors.name = 'Vul je naam in.';
+    if (!/\d/.test(street) || street.length < 3) errors.street = 'Vul je straat en huisnummer in.';
+    if (!COUNTRIES[country].postalCode.test(postalCode)) {
+        errors.postalCode = `Vul een geldige postcode in, zoals ${COUNTRIES[country].example}.`;
+    }
+    if (!city) errors.city = 'Vul je woonplaats in.';
+    return {poster, errors};
 }
 
 export function cleanEmail(value) {

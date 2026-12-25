@@ -1,6 +1,6 @@
 import {loadEnv} from 'vite';
 
-const SERVER_KEYS = ['VITE_SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'MOLLIE_API_KEY', 'RESEND_API_KEY', 'MAIL_FROM'];
+const SERVER_KEYS = ['VITE_SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'MOLLIE_API_KEY', 'PRODIGI_API_KEY', 'RESEND_API_KEY', 'MAIL_FROM'];
 
 /** Laat `npm run dev` de functies in /api draaien, zoals Vercel dat online doet. */
 export function apiPlugin() {

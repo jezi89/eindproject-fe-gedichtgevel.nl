@@ -30,6 +30,13 @@ export const createProposal = (changes = {}) => ({
     ...changes,
 });
 
+export const createPoster = (changes = {}) => ({
+    poem: createProposal().poem,
+    letters: 'Messing',
+    recipient: {name: 'Noor de Vries', street: 'Voorbeeldstraat 12', postalCode: '2282br', city: 'Rijswijk', country: 'NL'},
+    ...changes,
+});
+
 export async function readFonts() {
     const read = (name) => readFile(new URL(`../fonts/Bitter-${name}.ttf`, import.meta.url));
     const [regular, bold, italic] = await Promise.all(['Regular', 'Bold', 'Italic'].map(read));
